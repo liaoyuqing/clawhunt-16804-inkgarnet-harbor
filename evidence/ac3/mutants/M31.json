@@ -46,7 +46,7 @@
         {
           "label": "owner export contains the personal data",
           "ok": true,
-          "detail": "{'exported_at': '2026-12-29T14:00:36Z', 'profile': {'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'email': 'dax@example.invalid', 'bio': 'Synthetic profile for a reader.', 'role': 'member', 'status': 'active', 'created_at': '2026-10-01T00:03:00Z'}, 'works': [], 'annotations': [{'annotation_id': 73834872, 'chapter_id': 73834872, 'paragraph_id': 'p-1', 'start_grapheme': 0, 'end_graphem"
+          "detail": "{'exported_at': '2026-12-29T15:04:00Z', 'profile': {'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'email': 'dax@example.invalid', 'bio': 'Synthetic profile for a reader.', 'role': 'member', 'status': 'active', 'created_at': '2026-10-01T00:03:00Z'}, 'works': [], 'annotations': [{'annotation_id': 77639153, 'chapter_id': 77639153, 'paragraph_id': 'p-1', 'start_grapheme': 0, 'end_graphem"
         },
         {
           "label": "non-moderator cannot take down content",
@@ -125,9 +125,9 @@
         }
       ],
       "checks_total": 23,
-      "seconds": 2.55,
+      "seconds": 2.21,
       "error": "tampering is detected at the modified row: {'ok': True, 'length': 3, 'broken_at': None}"
     }
   ],
-  "generated_at": "2026-12-29T14:00:37Z"
+  "generated_at": "2026-12-29T15:04:01Z"
 }

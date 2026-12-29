@@ -11,13 +11,13 @@
         {
           "label": "twenty concurrent likes from ten users succeed",
           "ok": false,
-          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 500, 200, 500, 500, 500, 500, 500, 500, 500, 500, 200, 500]"
+          "detail": "[200, 200, 200, 200, 200, 200, 500, 200, 200, 200, 500, 500, 500, 500, 500, 500, 200, 500, 500, 500]"
         }
       ],
       "checks_total": 1,
-      "seconds": 11.83,
-      "error": "twenty concurrent likes from ten users succeed: [200, 200, 200, 200, 200, 200, 200, 200, 500, 200, 500, 500, 500, 500, 500, 500, 500, 500, 200, 500]"
+      "seconds": 1.26,
+      "error": "twenty concurrent likes from ten users succeed: [200, 200, 200, 200, 200, 200, 500, 200, 200, 200, 500, 500, 500, 500, 500, 500, 200, 500, 500, 500]"
     }
   ],
-  "generated_at": "2026-12-29T13:54:26Z"
+  "generated_at": "2026-12-29T14:59:09Z"
 }

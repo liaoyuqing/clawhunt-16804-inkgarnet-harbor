@@ -11,12 +11,12 @@
         {
           "label": "owner creates an invite with a one-time token",
           "ok": true,
-          "detail": "{'invite_id': 101, 'token': '15a8754d52b933628b2723a3dcebc6bdb215200ef4b3b5ba', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T14:36:19Z'}"
+          "detail": "{'invite_id': 101, 'token': 'ad085a05839a0d4a91f8fa43c5961eb931f0cab5bfaff96a', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T15:49:21Z'}"
         },
         {
           "label": "database stores only the sha256 token hash",
           "ok": true,
-          "detail": "96ea27c18c71d47dc7437b4ca4a408f2182ccd9dc05d663ac8acf69f0df14e63"
+          "detail": "a750a21e90956d398a227807956bfbf4d8048a5ba6d04079db06fcffcd365767"
         },
         {
           "label": "wrong token is refused",
@@ -25,9 +25,9 @@
         }
       ],
       "checks_total": 3,
-      "seconds": 3.94,
+      "seconds": 0.42,
       "error": "wrong token is refused: expected=403 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:36:19Z"
+  "generated_at": "2026-12-29T14:49:21Z"
 }

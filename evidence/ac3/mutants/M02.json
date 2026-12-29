@@ -31,12 +31,12 @@
         {
           "label": "draft chapters are hidden from anonymous readers",
           "ok": true,
-          "detail": "{'work_id': 72177122, 'chapters': []}"
+          "detail": "{'work_id': 76561345, 'chapters': []}"
         },
         {
           "label": "draft chapters are hidden from other readers",
           "ok": true,
-          "detail": "{'work_id': 72177122, 'chapters': []}"
+          "detail": "{'work_id': 76561345, 'chapters': []}"
         },
         {
           "label": "draft chapter by id is hidden from other readers",
@@ -46,12 +46,12 @@
         {
           "label": "collaborator can read the draft",
           "ok": true,
-          "detail": "{'chapter_id': 72177122, 'work_id': 72177122, 'number': 1, 'title': 'One', 'state': 'draft', 'current_revision_id': None, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}"
+          "detail": "{'chapter_id': 76561345, 'work_id': 76561345, 'number': 1, 'title': 'One', 'state': 'draft', 'current_revision_id': None, 'created_by': 9001, 'created_at': '2026-12-29T14:46:01Z', 'published_at': None}"
         },
         {
           "label": "collaborator sees both drafts",
           "ok": true,
-          "detail": "{'work_id': 72177122, 'chapters': [{'chapter_id': 72177123, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}, {'chapter_id': 72177122, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}]}"
+          "detail": "{'work_id': 76561345, 'chapters': [{'chapter_id': 76561346, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T14:46:02Z', 'published_at': None}, {'chapter_id': 76561345, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T14:46:01Z', 'published_at': None}]}"
         },
         {
           "label": "append revision",
@@ -61,7 +61,7 @@
         {
           "label": "publish sets state and timestamp",
           "ok": true,
-          "detail": "{'chapter_id': 72177122, 'work_id': 72177122, 'number': 1, 'title': 'One', 'state': 'published', 'current_revision_id': 72177122, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': '2026-12-29T13:32:58Z', 'current_revision': {'revision_id': 72177122, 'chapter_id': 72177122, 'number': 1, 'paragraphs': [{'id': 'p-caec287819d1', 'text': 'Body of 72177122'}], 'body_sha256': 'ce1"
+          "detail": "{'chapter_id': 76561345, 'work_id': 76561345, 'number': 1, 'title': 'One', 'state': 'published', 'current_revision_id': 76561345, 'created_by': 9001, 'created_at': '2026-12-29T14:46:01Z', 'published_at': '2026-12-29T14:46:02Z', 'current_revision': {'revision_id': 76561345, 'chapter_id': 76561345, 'number': 1, 'paragraphs': [{'id': 'p-6348b677c8f3', 'text': 'Body of 76561345'}], 'body_sha256': '34c"
         },
         {
           "label": "append revision",
@@ -71,7 +71,7 @@
         {
           "label": "publish sets state and timestamp",
           "ok": true,
-          "detail": "{'chapter_id': 72177123, 'work_id': 72177122, 'number': 2, 'title': 'Two', 'state': 'published', 'current_revision_id': 72177123, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': '2026-12-29T13:32:58Z', 'current_revision': {'revision_id': 72177123, 'chapter_id': 72177123, 'number': 1, 'paragraphs': [{'id': 'p-01b3dd24efda', 'text': 'Body of 72177123'}], 'body_sha256': 'ff9"
+          "detail": "{'chapter_id': 76561346, 'work_id': 76561345, 'number': 2, 'title': 'Two', 'state': 'published', 'current_revision_id': 76561346, 'created_by': 9001, 'created_at': '2026-12-29T14:46:02Z', 'published_at': '2026-12-29T14:46:02Z', 'current_revision': {'revision_id': 76561346, 'chapter_id': 76561346, 'number': 1, 'paragraphs': [{'id': 'p-55df7590d71a', 'text': 'Body of 76561346'}], 'body_sha256': '7d9"
         },
         {
           "label": "published chapters are ordered by number",
@@ -80,9 +80,9 @@
         }
       ],
       "checks_total": 14,
-      "seconds": 1.26,
+      "seconds": 1.28,
       "error": "published chapters are ordered by number: expected=[1, 2] actual=[2, 1]"
     }
   ],
-  "generated_at": "2026-12-29T13:32:58Z"
+  "generated_at": "2026-12-29T14:46:02Z"
 }

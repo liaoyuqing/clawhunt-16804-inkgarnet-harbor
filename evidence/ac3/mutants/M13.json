@@ -20,9 +20,9 @@
         }
       ],
       "checks_total": 2,
-      "seconds": 2.11,
+      "seconds": 1.35,
       "error": "reader cannot annotate an unread chapter: expected=403 actual=201"
     }
   ],
-  "generated_at": "2026-12-29T13:42:40Z"
+  "generated_at": "2026-12-29T14:53:56Z"
 }

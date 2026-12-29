@@ -11,13 +11,13 @@
         {
           "label": "ZWJ family emoji is one grapheme",
           "ok": false,
-          "detail": "{'id': 72645037, 'chapter_id': 72645037, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72645037, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '?', 'quote_sha256': '8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb"
+          "detail": "{'id': 76952501, 'chapter_id': 76952501, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76952501, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '?', 'quote_sha256': '8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb"
         }
       ],
       "checks_total": 1,
-      "seconds": 1.45,
-      "error": "ZWJ family emoji is one grapheme: {'id': 72645037, 'chapter_id': 72645037, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72645037, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '?', 'quote_sha256': '8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb', 'body': 'family', 'status': 'visible', 'stale': False, 'like_count': 0, 'viewer_liked': False, 'reply_count': 0, 'replies': [], 'created_at': '2026-12-29T13:40:46Z'}"
+      "seconds": 1.74,
+      "error": "ZWJ family emoji is one grapheme: {'id': 76952501, 'chapter_id': 76952501, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76952501, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '?', 'quote_sha256': '8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb', 'body': 'family', 'status': 'visible', 'stale': False, 'like_count': 0, 'viewer_liked': False, 'reply_count': 0, 'replies': [], 'created_at': '2026-12-29T14:52:34Z'}"
     }
   ],
-  "generated_at": "2026-12-29T13:40:46Z"
+  "generated_at": "2026-12-29T14:52:34Z"
 }

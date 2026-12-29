@@ -26,7 +26,7 @@
         {
           "label": "spoiler annotations hidden from a reader behind progress",
           "ok": true,
-          "detail": "{'chapter_id': 72817592, 'annotations': [], 'spoiler_hidden': True}"
+          "detail": "{'chapter_id': 77066005, 'annotations': [], 'spoiler_hidden': True}"
         },
         {
           "label": "hidden list leaks no annotation text",
@@ -40,9 +40,9 @@
         }
       ],
       "checks_total": 6,
-      "seconds": 14.59,
+      "seconds": 2.29,
       "error": "direct annotation link is refused before progress: expected=403 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:43:52Z"
+  "generated_at": "2026-12-29T14:54:28Z"
 }

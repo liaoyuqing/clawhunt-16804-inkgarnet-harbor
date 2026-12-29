@@ -25,9 +25,9 @@
         }
       ],
       "checks_total": 3,
-      "seconds": 1.23,
+      "seconds": 3.4,
       "error": "duplicate chapter number is rejected: expected=409 actual=500"
     }
   ],
-  "generated_at": "2026-12-29T13:32:18Z"
+  "generated_at": "2026-12-29T14:45:34Z"
 }

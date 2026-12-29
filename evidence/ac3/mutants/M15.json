@@ -26,7 +26,7 @@
         {
           "label": "spoiler annotations hidden from a reader behind progress",
           "ok": true,
-          "detail": "{'chapter_id': 72894417, 'annotations': [], 'spoiler_hidden': True}"
+          "detail": "{'chapter_id': 77104807, 'annotations': [], 'spoiler_hidden': True}"
         },
         {
           "label": "hidden list leaks no annotation text",
@@ -46,18 +46,18 @@
         {
           "label": "author receives an annotation notification",
           "ok": true,
-          "detail": "[{'id': 102, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 72894415, 'author_id': 9003, 'chapter_id': 72894417, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 72894415, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:44:59Z'}]"
+          "detail": "[{'id': 103, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 77104805, 'author_id': 9003, 'chapter_id': 77104807, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 77104805, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:55:05Z'}]"
         },
         {
           "label": "notification preview is hidden before the author reads the chapter",
           "ok": false,
-          "detail": "{'id': 102, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 72894415, 'author_id': 9003, 'chapter_id': 72894417, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 72894415, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:44:59Z'}"
+          "detail": "{'id': 103, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 77104805, 'author_id': 9003, 'chapter_id': 77104807, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 77104805, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:55:05Z'}"
         }
       ],
       "checks_total": 9,
-      "seconds": 5.11,
-      "error": "notification preview is hidden before the author reads the chapter: {'id': 102, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 72894415, 'author_id': 9003, 'chapter_id': 72894417, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 72894415, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:44:59Z'}"
+      "seconds": 1.22,
+      "error": "notification preview is hidden before the author reads the chapter: {'id': 103, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 77104805, 'author_id': 9003, 'chapter_id': 77104807, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 77104805, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:55:05Z'}"
     }
   ],
-  "generated_at": "2026-12-29T13:44:59Z"
+  "generated_at": "2026-12-29T14:55:06Z"
 }

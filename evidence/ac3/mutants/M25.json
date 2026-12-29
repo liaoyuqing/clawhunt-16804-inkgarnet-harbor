@@ -15,9 +15,9 @@
         }
       ],
       "checks_total": 1,
-      "seconds": 0.91,
+      "seconds": 0.57,
       "error": "chapter without a revision cannot be published: expected=409 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:55:30Z"
+  "generated_at": "2026-12-29T15:00:11Z"
 }

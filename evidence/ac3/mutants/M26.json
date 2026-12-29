@@ -21,17 +21,17 @@
         {
           "label": "publish returns published chapter with timestamp",
           "ok": true,
-          "detail": "{'chapter_id': 73582006, 'work_id': 73582005, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 73582005, 'created_by': 9001, 'created_at': '2026-12-29T13:56:23Z', 'published_at': '2026-12-29T13:56:26Z', 'current_revision': {'revision_id': 73582005, 'chapter_id': 73582006, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
+          "detail": "{'chapter_id': 77439723, 'work_id': 77439722, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 77439722, 'created_by': 9001, 'created_at': '2026-12-29T15:00:40Z', 'published_at': '2026-12-29T15:00:40Z', 'current_revision': {'revision_id': 77439722, 'chapter_id': 77439723, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
         },
         {
           "label": "outbox row is written in the publish transaction",
           "ok": true,
-          "detail": "('chapter.published', 'chapter.published:73582006:73582005', {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, None)"
+          "detail": "('chapter.published', 'chapter.published:77439723:77439722', {'work_id': 77439722, 'author_id': 9001, 'chapter_id': 77439723, 'work_title': 'G10 Publish', 'revision_id': 77439722, 'chapter_title': 'First', 'chapter_number': 1}, None)"
         },
         {
           "label": "chapter event payload carries no chapter body",
           "ok": true,
-          "detail": "{'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}"
+          "detail": "{'work_id': 77439722, 'author_id': 9001, 'chapter_id': 77439723, 'work_title': 'G10 Publish', 'revision_id': 77439722, 'chapter_title': 'First', 'chapter_number': 1}"
         },
         {
           "label": "relay marks the outbox row as published",
@@ -41,12 +41,12 @@
         {
           "label": "follower receives exactly one chapter notification",
           "ok": true,
-          "detail": "[{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:56:33Z'}]"
+          "detail": "[{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 77439722, 'author_id': 9001, 'chapter_id': 77439723, 'work_title': 'G10 Publish', 'revision_id': 77439722, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T15:00:41Z'}]"
         },
         {
           "label": "chapter notification preview has no body text",
           "ok": true,
-          "detail": "{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:56:33Z'}"
+          "detail": "{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 77439722, 'author_id': 9001, 'chapter_id': 77439723, 'work_title': 'G10 Publish', 'revision_id': 77439722, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T15:00:41Z'}"
         },
         {
           "label": "NATS redelivery and replay do not duplicate the notification",
@@ -55,9 +55,9 @@
         }
       ],
       "checks_total": 9,
-      "seconds": 14.32,
+      "seconds": 2.99,
       "error": "NATS redelivery and replay do not duplicate the notification: expected=1 actual=2"
     }
   ],
-  "generated_at": "2026-12-29T13:56:36Z"
+  "generated_at": "2026-12-29T15:00:42Z"
 }

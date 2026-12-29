@@ -70,9 +70,9 @@
         }
       ],
       "checks_total": 12,
-      "seconds": 11.89,
+      "seconds": 2.45,
       "error": "reconcile refuses a digest mismatch: {'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
     }
   ],
-  "generated_at": "2026-12-29T13:58:26Z"
+  "generated_at": "2026-12-29T15:02:26Z"
 }

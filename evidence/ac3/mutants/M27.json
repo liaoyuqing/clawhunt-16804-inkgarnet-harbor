@@ -21,17 +21,17 @@
         {
           "label": "publish returns published chapter with timestamp",
           "ok": true,
-          "detail": "{'chapter_id': 73635904, 'work_id': 73635903, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 73635903, 'created_by': 9001, 'created_at': '2026-12-29T13:57:28Z', 'published_at': '2026-12-29T13:57:29Z', 'current_revision': {'revision_id': 73635903, 'chapter_id': 73635904, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
+          "detail": "{'chapter_id': 77478127, 'work_id': 77478126, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 77478126, 'created_by': 9001, 'created_at': '2026-12-29T15:01:19Z', 'published_at': '2026-12-29T15:01:19Z', 'current_revision': {'revision_id': 77478126, 'chapter_id': 77478127, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
         },
         {
           "label": "outbox row is written in the publish transaction",
           "ok": true,
-          "detail": "('chapter.published', 'chapter.published:73635904:73635903', {'work_id': 73635903, 'author_id': 9001, 'chapter_id': 73635904, 'work_title': 'G10 Publish', 'revision_id': 73635903, 'chapter_title': 'First', 'chapter_number': 1}, None)"
+          "detail": "('chapter.published', 'chapter.published:77478127:77478126', {'work_id': 77478126, 'author_id': 9001, 'chapter_id': 77478127, 'work_title': 'G10 Publish', 'revision_id': 77478126, 'chapter_title': 'First', 'chapter_number': 1}, None)"
         },
         {
           "label": "chapter event payload carries no chapter body",
           "ok": true,
-          "detail": "{'work_id': 73635903, 'author_id': 9001, 'chapter_id': 73635904, 'work_title': 'G10 Publish', 'revision_id': 73635903, 'chapter_title': 'First', 'chapter_number': 1}"
+          "detail": "{'work_id': 77478126, 'author_id': 9001, 'chapter_id': 77478127, 'work_title': 'G10 Publish', 'revision_id': 77478126, 'chapter_title': 'First', 'chapter_number': 1}"
         },
         {
           "label": "relay marks the outbox row as published",
@@ -45,9 +45,9 @@
         }
       ],
       "checks_total": 7,
-      "seconds": 24.09,
+      "seconds": 11.97,
       "error": "follower receives exactly one chapter notification: None"
     }
   ],
-  "generated_at": "2026-12-29T13:57:39Z"
+  "generated_at": "2026-12-29T15:01:30Z"
 }

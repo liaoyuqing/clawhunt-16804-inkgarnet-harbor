@@ -11,27 +11,27 @@
         {
           "label": "revision 1 appended",
           "ok": true,
-          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+          "detail": "{'revision_id': 76797300, 'chapter_id': 76797300, 'number': 1, 'paragraphs': [{'id': 'p-c28fa0e3b53f', 'text': 'alpha'}, {'id': 'p-5fb2f1ca8d51', 'text': 'beta'}], 'body_sha256': '5034bf4725eb17d6b487fec08ff7ef44393a2a1eb24ca371ac51734093453962', 'created_by': 9001, 'created_at': '2026-12-29T14:49:57Z'}"
         },
         {
           "label": "paragraph ids are generated and body hash is sha256",
           "ok": true,
-          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+          "detail": "{'revision_id': 76797300, 'chapter_id': 76797300, 'number': 1, 'paragraphs': [{'id': 'p-c28fa0e3b53f', 'text': 'alpha'}, {'id': 'p-5fb2f1ca8d51', 'text': 'beta'}], 'body_sha256': '5034bf4725eb17d6b487fec08ff7ef44393a2a1eb24ca371ac51734093453962', 'created_by': 9001, 'created_at': '2026-12-29T14:49:57Z'}"
         },
         {
           "label": "revision 2 appended",
           "ok": true,
-          "detail": "{'revision_id': 72423201, 'chapter_id': 72423200, 'number': 2, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-7ba409122f1b', 'text': 'gamma'}], 'body_sha256': 'e5144a36f19be75505e91c78c50af0cf350caae4b05ccbe5145c8a880ab0971c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+          "detail": "{'revision_id': 76797301, 'chapter_id': 76797300, 'number': 2, 'paragraphs': [{'id': 'p-c28fa0e3b53f', 'text': 'alpha'}, {'id': 'p-15e70fc4c35a', 'text': 'gamma'}], 'body_sha256': '18ff0ee60943391c6ce697ef110a68f069f47142159ab0c8a87fa73630d3fb80', 'created_by': 9001, 'created_at': '2026-12-29T14:49:57Z'}"
         },
         {
           "label": "unchanged paragraph id is preserved",
           "ok": true,
-          "detail": "expected='p-665a24240b05' actual='p-665a24240b05'"
+          "detail": "expected='p-c28fa0e3b53f' actual='p-c28fa0e3b53f'"
         },
         {
           "label": "new paragraph receives a fresh id",
           "ok": true,
-          "detail": "{'revision_id': 72423201, 'chapter_id': 72423200, 'number': 2, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-7ba409122f1b', 'text': 'gamma'}], 'body_sha256': 'e5144a36f19be75505e91c78c50af0cf350caae4b05ccbe5145c8a880ab0971c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+          "detail": "{'revision_id': 76797301, 'chapter_id': 76797300, 'number': 2, 'paragraphs': [{'id': 'p-c28fa0e3b53f', 'text': 'alpha'}, {'id': 'p-15e70fc4c35a', 'text': 'gamma'}], 'body_sha256': '18ff0ee60943391c6ce697ef110a68f069f47142159ab0c8a87fa73630d3fb80', 'created_by': 9001, 'created_at': '2026-12-29T14:49:57Z'}"
         },
         {
           "label": "body hash changes with content",
@@ -41,7 +41,7 @@
         {
           "label": "old revision is retrievable",
           "ok": true,
-          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+          "detail": "{'revision_id': 76797300, 'chapter_id': 76797300, 'number': 1, 'paragraphs': [{'id': 'p-c28fa0e3b53f', 'text': 'alpha'}, {'id': 'p-5fb2f1ca8d51', 'text': 'beta'}], 'body_sha256': '5034bf4725eb17d6b487fec08ff7ef44393a2a1eb24ca371ac51734093453962', 'created_by': 9001, 'created_at': '2026-12-29T14:49:57Z'}"
         },
         {
           "label": "duplicate paragraph ids in one revision are rejected",
@@ -50,9 +50,9 @@
         }
       ],
       "checks_total": 8,
-      "seconds": 3.64,
+      "seconds": 0.65,
       "error": "duplicate paragraph ids in one revision are rejected: expected=400 actual=201"
     }
   ],
-  "generated_at": "2026-12-29T13:37:06Z"
+  "generated_at": "2026-12-29T14:49:57Z"
 }

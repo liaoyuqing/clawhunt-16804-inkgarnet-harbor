@@ -46,7 +46,7 @@
         {
           "label": "owner export contains the personal data",
           "ok": true,
-          "detail": "{'exported_at': '2026-12-29T13:59:55Z', 'profile': {'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'email': 'dax@example.invalid', 'bio': 'Synthetic profile for a reader.', 'role': 'member', 'status': 'active', 'created_at': '2026-10-01T00:03:00Z'}, 'works': [], 'annotations': [{'annotation_id': 73792163, 'chapter_id': 73792163, 'paragraph_id': 'p-1', 'start_grapheme': 0, 'end_graphem"
+          "detail": "{'exported_at': '2026-12-29T15:03:32Z', 'profile': {'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'email': 'dax@example.invalid', 'bio': 'Synthetic profile for a reader.', 'role': 'member', 'status': 'active', 'created_at': '2026-10-01T00:03:00Z'}, 'works': [], 'annotations': [{'annotation_id': 77610943, 'chapter_id': 77610943, 'paragraph_id': 'p-1', 'start_grapheme': 0, 'end_graphem"
         },
         {
           "label": "non-moderator cannot take down content",
@@ -65,9 +65,9 @@
         }
       ],
       "checks_total": 11,
-      "seconds": 3.39,
+      "seconds": 1.76,
       "error": "taken-down work is hidden from readers: expected=404 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:59:55Z"
+  "generated_at": "2026-12-29T15:03:32Z"
 }

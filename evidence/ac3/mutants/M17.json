@@ -51,7 +51,7 @@
         {
           "label": "block hides the blocked author's annotation in both directions",
           "ok": true,
-          "detail": "[72993848, 72993849]"
+          "detail": "[77167147, 77167148]"
         },
         {
           "label": "direct link to a blocked author's annotation is refused",
@@ -61,7 +61,7 @@
         {
           "label": "the blocker also stops seeing the blocked reader's annotations",
           "ok": true,
-          "detail": "[72993847, 72993848]"
+          "detail": "[77167146, 77167147]"
         },
         {
           "label": "blocked user cannot follow the blocker",
@@ -70,9 +70,9 @@
         }
       ],
       "checks_total": 12,
-      "seconds": 6.2,
+      "seconds": 1.87,
       "error": "blocked user cannot follow the blocker: expected=403 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:46:40Z"
+  "generated_at": "2026-12-29T14:56:09Z"
 }

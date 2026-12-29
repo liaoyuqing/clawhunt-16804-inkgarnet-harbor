@@ -26,12 +26,12 @@
         {
           "label": "reply tree nests under its parent",
           "ok": true,
-          "detail": "{'annotation_id': 73274066, 'reply_count': 3, 'replies': [{'id': 73274066, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
+          "detail": "{'annotation_id': 77287378, 'reply_count': 3, 'replies': [{'id': 77287378, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
         },
         {
           "label": "deep reply keeps its chain",
           "ok": true,
-          "detail": "expected=73274068 actual=73274068"
+          "detail": "expected=77287380 actual=77287380"
         },
         {
           "label": "only the author or a moderator may delete a reply",
@@ -46,12 +46,12 @@
         {
           "label": "tombstone has no body or author",
           "ok": true,
-          "detail": "{'id': 73274066, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274068, 'parent_id': 73274067, 'sta"
+          "detail": "{'id': 77287378, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287380, 'parent_id': 77287379, 'sta"
         },
         {
           "label": "children survive under a tombstone",
           "ok": true,
-          "detail": "{'id': 73274066, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274068, 'parent_id': 73274067, 'sta"
+          "detail": "{'id': 77287378, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287380, 'parent_id': 77287379, 'sta"
         },
         {
           "label": "tombstone is not counted as a reply",
@@ -66,7 +66,7 @@
         {
           "label": "leaf deletion is reflected in the tree",
           "ok": true,
-          "detail": "{'annotation_id': 73274066, 'reply_count': 1, 'replies': [{'id': 73274066, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z',"
+          "detail": "{'annotation_id': 77287378, 'reply_count': 1, 'replies': [{'id': 77287378, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z',"
         },
         {
           "label": "replying under a tombstone is refused",
@@ -96,7 +96,7 @@
         {
           "label": "deleted annotation is removed from the chapter list",
           "ok": true,
-          "detail": "{'chapter_id': 73274066, 'annotations': [{'id': 73274066, 'chapter_id': 73274066, 'paragraph_id': 'p-1', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'revision_id': 73274066, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'reply', 'quote_sha256': '5782b18687e6cf8a482fc32d2db5b196d8821c458a0c069c6acf3953446e7bb5', 'paragraph_sha256': 'e5fb9a4aa0e0bfb5897d"
+          "detail": "{'chapter_id': 77287378, 'annotations': [{'id': 77287378, 'chapter_id': 77287378, 'paragraph_id': 'p-1', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'revision_id': 77287378, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'reply', 'quote_sha256': '5782b18687e6cf8a482fc32d2db5b196d8821c458a0c069c6acf3953446e7bb5', 'paragraph_sha256': 'e5fb9a4aa0e0bfb5897d"
         },
         {
           "label": "another top-level reply",
@@ -116,7 +116,7 @@
         {
           "label": "hidden parent and its subtree disappear for the blocked reader",
           "ok": true,
-          "detail": "{'annotation_id': 73274066, 'reply_count': 1, 'replies': [{'id': 73274066, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z',"
+          "detail": "{'annotation_id': 77287378, 'reply_count': 1, 'replies': [{'id': 77287378, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z',"
         },
         {
           "label": "hidden replies are not counted",
@@ -126,7 +126,7 @@
         {
           "label": "visible tombstone branch is unaffected",
           "ok": true,
-          "detail": "{'annotation_id': 73274066, 'reply_count': 1, 'replies': [{'id': 73274066, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:51:17Z', 'children': [{'id': 73274067, 'parent_id': 73274066, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:51:17Z',"
+          "detail": "{'annotation_id': 77287378, 'reply_count': 1, 'replies': [{'id': 77287378, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:58:08Z', 'children': [{'id': 77287379, 'parent_id': 77287378, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:58:08Z',"
         },
         {
           "label": "direct reply link under a hidden parent is refused",
@@ -140,9 +140,9 @@
         }
       ],
       "checks_total": 26,
-      "seconds": 5.06,
+      "seconds": 2.01,
       "error": "replying under a hidden author's reply is refused: expected=403 actual=201"
     }
   ],
-  "generated_at": "2026-12-29T13:51:19Z"
+  "generated_at": "2026-12-29T14:58:09Z"
 }

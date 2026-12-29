@@ -11,12 +11,12 @@
         {
           "label": "owner creates an invite with a one-time token",
           "ok": true,
-          "detail": "{'invite_id': 101, 'token': 'b1989a43d2cf3618019faa01e11b5063ff98390f7bc73592', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T14:35:32Z'}"
+          "detail": "{'invite_id': 101, 'token': '5c7dde13511f025eb35895e60a1a13cf99b9067fa06a118f', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T15:48:48Z'}"
         },
         {
           "label": "database stores only the sha256 token hash",
           "ok": true,
-          "detail": "b8f9ff48426d517d4364b9e0433454a4e3580a68771d5e406943c10b3030df69"
+          "detail": "95704e7cd3f37d9cba0e222f083165faa0500c232fbc0031933000f95e47a502"
         },
         {
           "label": "wrong token is refused",
@@ -31,7 +31,7 @@
         {
           "label": "invitee accepts with the correct token",
           "ok": true,
-          "detail": "{'accepted': True, 'work_id': 72331316, 'role': 'editor'}"
+          "detail": "{'accepted': True, 'work_id': 76727833, 'role': 'editor'}"
         },
         {
           "label": "accepted invite cannot be reused",
@@ -65,9 +65,9 @@
         }
       ],
       "checks_total": 11,
-      "seconds": 1.38,
+      "seconds": 1.5,
       "error": "expired invite is refused: expected=410 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:35:32Z"
+  "generated_at": "2026-12-29T14:48:49Z"
 }

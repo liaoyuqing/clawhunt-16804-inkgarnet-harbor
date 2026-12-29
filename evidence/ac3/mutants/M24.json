@@ -40,9 +40,9 @@
         }
       ],
       "checks_total": 6,
-      "seconds": 1.59,
+      "seconds": 3.23,
       "error": "one user's unlike removes only that user's like: expected=9 actual=0"
     }
   ],
-  "generated_at": "2026-12-29T13:54:54Z"
+  "generated_at": "2026-12-29T14:59:41Z"
 }

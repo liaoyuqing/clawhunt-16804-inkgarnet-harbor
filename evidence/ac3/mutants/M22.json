@@ -60,9 +60,9 @@
         }
       ],
       "checks_total": 10,
-      "seconds": 9.14,
+      "seconds": 1.42,
       "error": "self follow is refused: expected=400 actual=200"
     }
   ],
-  "generated_at": "2026-12-29T13:52:53Z"
+  "generated_at": "2026-12-29T14:58:39Z"
 }

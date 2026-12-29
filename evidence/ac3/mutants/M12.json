@@ -11,23 +11,23 @@
         {
           "label": "annotations created on revision 1",
           "ok": true,
-          "detail": "(201, {'id': 72710913, 'chapter_id': 72710912, 'paragraph_id': 'p-b', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72710912, 'start_grapheme': 0, 'end_grapheme': 6, 'quote': 'second', 'quote_sha256': '16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 'paragraph_sha256': 'c644dd9175f80d61dc0082ebbd543314389e7355678c241b10c491"
+          "detail": "(201, {'id': 76991824, 'chapter_id': 76991823, 'paragraph_id': 'p-b', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76991823, 'start_grapheme': 0, 'end_grapheme': 6, 'quote': 'second', 'quote_sha256': '16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 'paragraph_sha256': 'c644dd9175f80d61dc0082ebbd543314389e7355678c241b10c491"
         },
         {
           "label": "revision 2 appended",
           "ok": true,
-          "detail": "{'revision_id': 72710913, 'chapter_id': 72710912, 'number': 2, 'paragraphs': [{'id': 'p-a', 'text': 'hello brave world'}, {'id': 'p-b', 'text': 'second line'}, {'id': 'p-c', 'text': 'third'}], 'body_sha256': '41659ee4529b44250dea6adc9549de547924833cbf6eb1fddfdc3eae54a4a1b1', 'created_by': 9001, 'created_at': '2026-12-29T13:42:05Z'}"
+          "detail": "{'revision_id': 76991824, 'chapter_id': 76991823, 'number': 2, 'paragraphs': [{'id': 'p-a', 'text': 'hello brave world'}, {'id': 'p-b', 'text': 'second line'}, {'id': 'p-c', 'text': 'third'}], 'body_sha256': '41659ee4529b44250dea6adc9549de547924833cbf6eb1fddfdc3eae54a4a1b1', 'created_by': 9001, 'created_at': '2026-12-29T14:53:15Z'}"
         },
         {
           "label": "annotation on edited paragraph becomes stale",
           "ok": false,
-          "detail": "{'id': 72710912, 'chapter_id': 72710912, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72710912, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efc"
+          "detail": "{'id': 76991823, 'chapter_id': 76991823, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76991823, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efc"
         }
       ],
       "checks_total": 3,
-      "seconds": 15.4,
-      "error": "annotation on edited paragraph becomes stale: {'id': 72710912, 'chapter_id': 72710912, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72710912, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9', 'body': 'greeting', 'status': 'visible', 'stale': False, 'like_count': 0, 'viewer_liked': False, 'reply_count': 0, 'replies': [], 'created_at': '2026-12-29T13:42:05Z'}"
+      "seconds": 3.87,
+      "error": "annotation on edited paragraph becomes stale: {'id': 76991823, 'chapter_id': 76991823, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76991823, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9', 'body': 'greeting', 'status': 'visible', 'stale': False, 'like_count': 0, 'viewer_liked': False, 'reply_count': 0, 'replies': [], 'created_at': '2026-12-29T14:53:14Z'}"
     }
   ],
-  "generated_at": "2026-12-29T13:42:06Z"
+  "generated_at": "2026-12-29T14:53:15Z"
 }

@@ -26,12 +26,12 @@
         {
           "label": "reply tree nests under its parent",
           "ok": true,
-          "detail": "{'annotation_id': 73221247, 'reply_count': 3, 'replies': [{'id': 73221247, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:50:26Z', 'children': [{'id': 73221248, 'parent_id': 73221247, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
+          "detail": "{'annotation_id': 77258193, 'reply_count': 3, 'replies': [{'id': 77258193, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T14:57:39Z', 'children': [{'id': 77258194, 'parent_id': 77258193, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
         },
         {
           "label": "deep reply keeps its chain",
           "ok": true,
-          "detail": "expected=73221249 actual=73221249"
+          "detail": "expected=77258195 actual=77258195"
         },
         {
           "label": "only the author or a moderator may delete a reply",
@@ -46,12 +46,12 @@
         {
           "label": "tombstone has no body or author",
           "ok": true,
-          "detail": "{'id': 73221247, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:50:26Z', 'children': [{'id': 73221248, 'parent_id': 73221247, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:50:26Z', 'children': [{'id': 73221249, 'parent_id': 73221248, 'sta"
+          "detail": "{'id': 77258193, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:57:39Z', 'children': [{'id': 77258194, 'parent_id': 77258193, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:57:39Z', 'children': [{'id': 77258195, 'parent_id': 77258194, 'sta"
         },
         {
           "label": "children survive under a tombstone",
           "ok": true,
-          "detail": "{'id': 73221247, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T13:50:26Z', 'children': [{'id': 73221248, 'parent_id': 73221247, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:50:26Z', 'children': [{'id': 73221249, 'parent_id': 73221248, 'sta"
+          "detail": "{'id': 77258193, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:57:39Z', 'children': [{'id': 77258194, 'parent_id': 77258193, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:57:39Z', 'children': [{'id': 77258195, 'parent_id': 77258194, 'sta"
         },
         {
           "label": "tombstone is not counted as a reply",
@@ -60,9 +60,9 @@
         }
       ],
       "checks_total": 10,
-      "seconds": 5.49,
+      "seconds": 1.5,
       "error": "tombstone is not counted as a reply: expected=2 actual=3"
     }
   ],
-  "generated_at": "2026-12-29T13:50:26Z"
+  "generated_at": "2026-12-29T14:57:39Z"
 }

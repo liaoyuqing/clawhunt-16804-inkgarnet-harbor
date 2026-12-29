@@ -11,17 +11,17 @@
         {
           "label": "ZWJ family emoji is one grapheme",
           "ok": true,
-          "detail": "{'id': 72577335, 'chapter_id': 72577335, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72577335, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '👨\\u200d👩\\u200d👧\\u200d👦', 'quote_sha256': '32b7d42dae221e37043eef14ee3525ad7c3c081364c26eb3652709873ee78f15', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbe"
+          "detail": "{'id': 76915464, 'chapter_id': 76915464, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76915464, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '👨\\u200d👩\\u200d👧\\u200d👦', 'quote_sha256': '32b7d42dae221e37043eef14ee3525ad7c3c081364c26eb3652709873ee78f15', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbe"
         },
         {
           "label": "combining accent and flag graphemes slice correctly",
           "ok": true,
-          "detail": "{'id': 72577336, 'chapter_id': 72577335, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72577335, 'start_grapheme': 1, 'end_grapheme': 3, 'quote': 'é🇨🇳', 'quote_sha256': '569600fa2bcccd5b26ce6f9d52495a64bcfdda80ff3e9c54b8ffdba919159030', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b7"
+          "detail": "{'id': 76915465, 'chapter_id': 76915464, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76915464, 'start_grapheme': 1, 'end_grapheme': 3, 'quote': 'é🇨🇳', 'quote_sha256': '569600fa2bcccd5b26ce6f9d52495a64bcfdda80ff3e9c54b8ffdba919159030', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b7"
         },
         {
           "label": "trailing grapheme slices correctly",
           "ok": true,
-          "detail": "{'id': 72577337, 'chapter_id': 72577335, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 72577335, 'start_grapheme': 3, 'end_grapheme': 4, 'quote': 'x', 'quote_sha256': '2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb"
+          "detail": "{'id': 76915466, 'chapter_id': 76915464, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 76915464, 'start_grapheme': 3, 'end_grapheme': 4, 'quote': 'x', 'quote_sha256': '2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb"
         },
         {
           "label": "range beyond the paragraph is rejected",
@@ -35,9 +35,9 @@
         }
       ],
       "checks_total": 5,
-      "seconds": 2.88,
+      "seconds": 1.36,
       "error": "reversed range is rejected: expected=400 actual=500"
     }
   ],
-  "generated_at": "2026-12-29T13:39:40Z"
+  "generated_at": "2026-12-29T14:51:56Z"
 }

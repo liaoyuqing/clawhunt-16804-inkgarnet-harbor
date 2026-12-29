@@ -51,13 +51,13 @@
         {
           "label": "block hides the blocked author's annotation in both directions",
           "ok": false,
-          "detail": "[72943382, 72943383, 72943384]"
+          "detail": "[77135359, 77135360, 77135361]"
         }
       ],
       "checks_total": 9,
-      "seconds": 1.89,
-      "error": "block hides the blocked author's annotation in both directions: [72943382, 72943383, 72943384]"
+      "seconds": 1.88,
+      "error": "block hides the blocked author's annotation in both directions: [77135359, 77135360, 77135361]"
     }
   ],
-  "generated_at": "2026-12-29T13:45:45Z"
+  "generated_at": "2026-12-29T14:55:37Z"
 }

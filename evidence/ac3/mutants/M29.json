@@ -105,9 +105,9 @@
         }
       ],
       "checks_total": 19,
-      "seconds": 12.63,
+      "seconds": 1.97,
       "error": "cutover switches the legacy store to read-only: expected=1 actual=0"
     }
   ],
-  "generated_at": "2026-12-29T13:59:15Z"
+  "generated_at": "2026-12-29T15:03:03Z"
 }
