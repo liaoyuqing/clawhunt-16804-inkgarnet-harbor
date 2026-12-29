@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -35,7 +35,7 @@
+     if (kind == "annotation.created" || kind == "reply.created") {
+         val workId = payload.get("work_id")?.asLong() ?: 0L
+         val chapterNumber = payload.get("chapter_number")?.asInt() ?: 0
+-        if (progressOf(c, uid, workId) < chapterNumber) {
++        if (false) {
+             hidden = true
+             val redacted = obj(
+                 "work_id" to workId,

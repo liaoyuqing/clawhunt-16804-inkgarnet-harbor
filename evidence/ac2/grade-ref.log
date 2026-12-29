@@ -1,0 +1,13 @@
+G1 PASS checks=15 time=2.87s 
+G2 PASS checks=14 time=1.37s 
+G3 PASS checks=15 time=2.01s 
+G4 PASS checks=13 time=3.25s 
+G5 PASS checks=11 time=1.36s 
+G6 PASS checks=19 time=2.39s 
+G7 PASS checks=15 time=1.61s 
+G8 PASS checks=26 time=1.37s 
+G9 PASS checks=14 time=0.88s 
+G10 PASS checks=20 time=4.03s 
+G11 PASS checks=25 time=2.27s 
+G12 PASS checks=31 time=1.14s 
+GRADE label=ref passed=12/12

@@ -1,0 +1,23 @@
+{
+  "label": "M25",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G10",
+      "name": "publish transaction, outbox relay and NATS dedupe",
+      "passed": false,
+      "checks": [
+        {
+          "label": "chapter without a revision cannot be published",
+          "ok": false,
+          "detail": "expected=409 actual=200"
+        }
+      ],
+      "checks_total": 1,
+      "seconds": 0.91,
+      "error": "chapter without a revision cannot be published: expected=409 actual=200"
+    }
+  ],
+  "generated_at": "2026-12-29T13:55:30Z"
+}

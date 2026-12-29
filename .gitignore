@@ -1,0 +1,5 @@
+build/
+trial-jar/
+.gradle/
+__pycache__/
+*.pyc

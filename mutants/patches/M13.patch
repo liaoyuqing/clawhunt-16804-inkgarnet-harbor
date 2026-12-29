@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -156,7 +156,7 @@
+             if (ch.get("state").asText() != "published") fail(409, "chapter_not_published", "annotations require a published chapter")
+             val work = rowWork(c, ch.get("work_id").asLong())!!
+             val progress = progressOf(c, uid, work.get("work_id").asLong())
+-            if (progress < ch.get("number").asInt()) fail(403, "spoiler", "update reading progress to this chapter before annotating")
++            if (false) fail(403, "spoiler", "update reading progress to this chapter before annotating")
+             val revId = ch.get("current_revision_id") ?: fail(409, "no_revision", "chapter has no revision")
+             if (revId.isNull) fail(409, "no_revision", "chapter has no revision")
+             val paragraphs = c.one("select paragraphs::text from chapter_revisions where revision_id = ?", revId.asLong()) { J.readTree(it.getString(1)) as ArrayNode }

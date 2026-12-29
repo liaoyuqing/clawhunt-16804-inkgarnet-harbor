@@ -1,0 +1,48 @@
+{
+  "label": "M14",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G6",
+      "name": "spoiler gating by furthest read chapter",
+      "passed": false,
+      "checks": [
+        {
+          "label": "B follows A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "reader cannot annotate an unread chapter",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "reader with progress can annotate chapter 3",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "spoiler annotations hidden from a reader behind progress",
+          "ok": true,
+          "detail": "{'chapter_id': 72817592, 'annotations': [], 'spoiler_hidden': True}"
+        },
+        {
+          "label": "hidden list leaks no annotation text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "direct annotation link is refused before progress",
+          "ok": false,
+          "detail": "expected=403 actual=200"
+        }
+      ],
+      "checks_total": 6,
+      "seconds": 14.59,
+      "error": "direct annotation link is refused before progress: expected=403 actual=200"
+    }
+  ],
+  "generated_at": "2026-12-29T13:43:52Z"
+}

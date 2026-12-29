@@ -1,0 +1,28 @@
+{
+  "label": "M13",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G6",
+      "name": "spoiler gating by furthest read chapter",
+      "passed": false,
+      "checks": [
+        {
+          "label": "B follows A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "reader cannot annotate an unread chapter",
+          "ok": false,
+          "detail": "expected=403 actual=201"
+        }
+      ],
+      "checks_total": 2,
+      "seconds": 2.11,
+      "error": "reader cannot annotate an unread chapter: expected=403 actual=201"
+    }
+  ],
+  "generated_at": "2026-12-29T13:42:40Z"
+}

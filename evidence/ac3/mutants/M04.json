@@ -1,0 +1,68 @@
+{
+  "label": "M04",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G2",
+      "name": "co-author invites: hash, expiry, revocation, least privilege",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner creates an invite with a one-time token",
+          "ok": true,
+          "detail": "{'invite_id': 101, 'token': '81561a6ee09c6095b654a081cc242491bf6ce18bd353eedc', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T14:34:25Z'}"
+        },
+        {
+          "label": "database stores only the sha256 token hash",
+          "ok": true,
+          "detail": "a53aa40b603a9a189cbe8479880e0bb0989cae054c2e4a9c1874021928817d70"
+        },
+        {
+          "label": "wrong token is refused",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invite cannot be accepted by a different handle",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invitee accepts with the correct token",
+          "ok": true,
+          "detail": "{'accepted': True, 'work_id': 72264840, 'role': 'editor'}"
+        },
+        {
+          "label": "accepted invite cannot be reused",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "editor collaborator may add chapters",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "editor cannot invite",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "owner revokes an invite",
+          "ok": true,
+          "detail": "{'revoked': True, 'invite_id': 102}"
+        },
+        {
+          "label": "revoked invite is refused",
+          "ok": false,
+          "detail": "expected=410 actual=200"
+        }
+      ],
+      "checks_total": 10,
+      "seconds": 1.26,
+      "error": "revoked invite is refused: expected=410 actual=200"
+    }
+  ],
+  "generated_at": "2026-12-29T13:34:26Z"
+}

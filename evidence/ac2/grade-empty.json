@@ -1,0 +1,127 @@
+{
+  "label": "empty",
+  "passed": 0,
+  "total": 12,
+  "results": [
+    {
+      "group": "G1",
+      "name": "chapter order and draft isolation",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.39,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G2",
+      "name": "co-author invites: hash, expiry, revocation, least privilege",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.27,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G3",
+      "name": "append-only revisions, stable paragraph ids, old revisions",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.27,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G4",
+      "name": "unicode grapheme ranges",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.26,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G5",
+      "name": "stale anchors after paragraph edits",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.29,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G6",
+      "name": "spoiler gating by furthest read chapter",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.26,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G7",
+      "name": "visibility and block closure",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.25,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G8",
+      "name": "reply tree tombstones and hidden parents",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.27,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G9",
+      "name": "concurrent unique counters",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.25,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G10",
+      "name": "publish transaction, outbox relay and NATS dedupe",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.29,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    },
+    {
+      "group": "G11",
+      "name": "backfill resume, reconcile refusal and cutover/rollback",
+      "passed": false,
+      "checks": [
+        {
+          "label": "non-moderator cannot run migration",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "limited backfill returns partial progress",
+          "ok": false,
+          "detail": "{'error': {'code': 'not_implemented', 'message': 'migration is not implemented in the starter skeleton'}}"
+        }
+      ],
+      "checks_total": 2,
+      "seconds": 0.76,
+      "error": "limited backfill returns partial progress: {'error': {'code': 'not_implemented', 'message': 'migration is not implemented in the starter skeleton'}}"
+    },
+    {
+      "group": "G12",
+      "name": "moderation, audit chain, export and deletion",
+      "passed": false,
+      "checks": [],
+      "checks_total": 0,
+      "seconds": 0.5,
+      "error": "('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})"
+    }
+  ],
+  "generated_at": "2026-12-29T14:30:54Z"
+}

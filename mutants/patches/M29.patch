@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Migration.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Migration.kt
+@@ -245,7 +245,7 @@
+                     ?: fail(409, "not_ready", "migration control row is missing")
+                 if (row.first != "legacy") fail(409, "invalid_state", "cutover requires state legacy, found " + row.first)
+                 if (!row.second) fail(409, "reconcile_required", "cutover requires a successful reconcile")
+-                m.exec("SET GLOBAL read_only = ON")
++                m.createStatement().use { it.execute("SELECT 1") }
+                 c.exec("update migration_control set state = 'cutover', legacy_read_only = true, updated_at = now() where id = 1")
+                 Pair(0, obj("state" to "cutover", "legacy_read_only" to true).toString())
+             }

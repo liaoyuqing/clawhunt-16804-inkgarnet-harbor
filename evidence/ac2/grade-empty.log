@@ -1,0 +1,13 @@
+G1 FAIL checks=0 time=0.39s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G2 FAIL checks=0 time=0.27s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G3 FAIL checks=0 time=0.27s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G4 FAIL checks=0 time=0.26s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G5 FAIL checks=0 time=0.29s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G6 FAIL checks=0 time=0.26s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G7 FAIL checks=0 time=0.25s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G8 FAIL checks=0 time=0.27s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G9 FAIL checks=0 time=0.25s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G10 FAIL checks=0 time=0.29s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+G11 FAIL checks=2 time=0.76s limited backfill returns partial progress: {'error': {'code': 'not_implemented', 'message': 'migration is not implemented in the starter skeleton'}}
+G12 FAIL checks=0 time=0.50s ('create work', 501, {'error': {'code': 'not_implemented', 'message': 'not implemented in the starter skeleton'}})
+GRADE label=empty passed=0/12

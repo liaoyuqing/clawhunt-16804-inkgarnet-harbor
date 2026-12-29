@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -213,7 +213,7 @@
+             } ?: fail(404, "not_found", "invite not found")
+             if (inv.get("revoked").asBoolean()) fail(410, "invite_revoked", "invite was revoked")
+             if (inv.get("accepted").asBoolean()) fail(409, "invite_used", "invite was already accepted")
+-            if (inv.get("expired").asBoolean()) fail(410, "invite_expired", "invite has expired")
++            if (inv.get("expired").asBoolean() && false) fail(410, "invite_expired", "invite has expired")
+             if (inv.get("token_hash").asText() != sha256Hex(body.reqText("token"))) fail(403, "invalid_token", "token does not match")
+             if (inv.get("invitee_handle").asText() != user.get("handle").asText().lowercase()) fail(403, "wrong_invitee", "invite belongs to another account")
+             c.exec("update invites set accepted_at = now() where invite_id = ? and accepted_at is null", inviteId)

@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
+@@ -135,7 +135,7 @@
+                     if (blockedEither(c, r, authorId)) continue
+                     c.exec(
+                         "insert into notifications(user_id, kind, payload, dedupe_key, created_at) values (?, 'chapter.published', ?::jsonb, ?, now()) on conflict (dedupe_key) do nothing",
+-                        r, p.toString(), key + ":" + r
++                        r, p.toString(), key + ":" + r + ":" + System.nanoTime()
+                     )
+                 }
+             }

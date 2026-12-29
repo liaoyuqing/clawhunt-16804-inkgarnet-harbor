@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -75,7 +75,7 @@
+         val kids = renderReplies(c, n.children, count)
+         if (n.status == "deleted") {
+             if (kids.isEmpty()) continue
+-            out.add(obj("id" to n.id, "parent_id" to n.parent, "status" to "deleted", "body" to null, "author" to null, "created_at" to n.createdAt, "children" to kids))
++            out.add(obj("id" to n.id, "parent_id" to n.parent, "status" to "visible", "body" to n.body, "author" to userBrief(c, n.author), "created_at" to n.createdAt, "children" to kids))
+         } else {
+             count[0] += 1
+             out.add(obj("id" to n.id, "parent_id" to n.parent, "status" to "visible", "body" to n.body, "author" to userBrief(c, n.author), "created_at" to n.createdAt, "children" to kids))

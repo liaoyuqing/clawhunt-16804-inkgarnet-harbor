@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -169,7 +169,7 @@
+             val annBody = body.reqText("body")
+             val graphemes = Graphemes.list(text)
+             if (start < 0 || start >= end) fail(400, "invalid_range", "start must be non-negative and smaller than end")
+-            if (end > graphemes.size) fail(400, "range_out_of_bounds", "range exceeds the paragraph")
++            if (end > graphemes.size && false) fail(400, "range_out_of_bounds", "range exceeds the paragraph")
+             val quote = graphemes.subList(start, end).joinToString("")
+             val paragraphSha = sha256Hex(text)
+             val quoteSha = sha256Hex(quote)

@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -497,7 +497,7 @@
+     val annotations = c.rows("select annotation_id, paragraph_id, paragraph_sha256 from annotations where chapter_id = ? and status = 'visible'", chapterId) { Triple(it.getLong(1), it.getString(2), it.getString(3)) }
+     for (a in annotations) {
+         val current = newSha[a.second]
+-        if (current == null || current != a.third) {
++        if (current == null) {
+             c.exec("update annotations set status = 'stale' where annotation_id = ?", a.first)
+         }
+     }

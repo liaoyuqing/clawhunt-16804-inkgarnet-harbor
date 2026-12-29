@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -284,7 +284,7 @@
+                     "created_at" to rs.getString("created_at"),
+                     "published_at" to rs.getString("published_at")
+                 )
+-            }.filter { privileged || it.get("state").asText() == "published" }
++            }.filter { true }
+             obj("work_id" to workId, "chapters" to arr(list))
+         }
+         call.respondText(out.toString(), ContentType.Application.Json)

@@ -1,0 +1,58 @@
+{
+  "label": "M19",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G8",
+      "name": "reply tree tombstones and hidden parents",
+      "passed": false,
+      "checks": [
+        {
+          "label": "top-level reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "nested reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "third-level reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "reply tree nests under its parent",
+          "ok": true,
+          "detail": "{'annotation_id': 73139388, 'reply_count': 3, 'replies': [{'id': 73139388, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:49:03Z', 'children': [{'id': 73139389, 'parent_id': 73139388, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
+        },
+        {
+          "label": "deep reply keeps its chain",
+          "ok": true,
+          "detail": "expected=73139390 actual=73139390"
+        },
+        {
+          "label": "only the author or a moderator may delete a reply",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "deleting a parent keeps a tombstone",
+          "ok": true,
+          "detail": "{'deleted': True, 'tombstone': True}"
+        },
+        {
+          "label": "tombstone has no body or author",
+          "ok": false,
+          "detail": "{'id': 73139388, 'parent_id': None, 'status': 'visible', 'body': '', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:49:03Z', 'children': [{'id': 73139389, 'parent_id': 73139388, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T"
+        }
+      ],
+      "checks_total": 8,
+      "seconds": 4.32,
+      "error": "tombstone has no body or author: {'id': 73139388, 'parent_id': None, 'status': 'visible', 'body': '', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:49:03Z', 'children': [{'id': 73139389, 'parent_id': 73139388, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T13:49:03Z', 'children': [{'id': 73139390, 'parent_id': 73139389, 'status': 'visible', 'body': 'b-grand', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T13:49:03Z', 'children': []}]}]}"
+    }
+  ],
+  "generated_at": "2026-12-29T13:49:03Z"
+}

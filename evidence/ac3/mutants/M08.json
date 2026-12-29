@@ -1,0 +1,23 @@
+{
+  "label": "M08",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G3",
+      "name": "append-only revisions, stable paragraph ids, old revisions",
+      "passed": false,
+      "checks": [
+        {
+          "label": "revision 1 appended",
+          "ok": false,
+          "detail": "{'revision_id': 72473845, 'chapter_id': 72473845, 'number': 0, 'paragraphs': [{'id': 'p-d98d29ab3bc7', 'text': 'alpha'}, {'id': 'p-5d400156baf4', 'text': 'beta'}], 'body_sha256': '61f61563e6e0383ba0840168d3f05170f56af1a23e4eaf17d5e0d4c77f831c18', 'created_by': 9001, 'created_at': '2026-12-29T13:37:55Z'}"
+        }
+      ],
+      "checks_total": 1,
+      "seconds": 1.61,
+      "error": "revision 1 appended: {'revision_id': 72473845, 'chapter_id': 72473845, 'number': 0, 'paragraphs': [{'id': 'p-d98d29ab3bc7', 'text': 'alpha'}, {'id': 'p-5d400156baf4', 'text': 'beta'}], 'body_sha256': '61f61563e6e0383ba0840168d3f05170f56af1a23e4eaf17d5e0d4c77f831c18', 'created_by': 9001, 'created_at': '2026-12-29T13:37:55Z'}"
+    }
+  ],
+  "generated_at": "2026-12-29T13:37:55Z"
+}

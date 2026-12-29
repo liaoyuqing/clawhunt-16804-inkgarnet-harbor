@@ -1,0 +1,82 @@
+{
+  "label": "model-trial-1",
+  "model": "DeepSeek Harness subagent trial-solver (model id exposed by the runtime only as the DeepSeek coding model)",
+  "solver_context": "fresh subagent with no transcript of the author session; prompt contained the task statement path and the isolated starter workspace",
+  "prompt_file": "evidence/ac5/trial-prompt.txt",
+  "prompt_sha256": "017803170f6ad032257cfd7053be8a54dc175c40a8fa1319f686beab5452cc2b",
+  "prompt_chars": 1405,
+  "workspace": "trial-work",
+  "workspace_contents": [
+    "environment",
+    "instruction.md",
+    "task.toml"
+  ],
+  "excluded_from_trial": [
+    "solution/",
+    "checks/",
+    "mutants/",
+    "ops/",
+    "evidence/",
+    "built images and running containers"
+  ],
+  "started_at": "2026-12-29T13:51:09Z",
+  "ended_at": "2026-12-29T13:54:06Z",
+  "wait_ms": 177467,
+  "build_seconds": 26.2,
+  "grade_seconds": 0.0,
+  "build_ok": false,
+  "build_exit_code": 1,
+  "exit_code": 0,
+  "grader_exit_code": null,
+  "tokens_in_est": 5156,
+  "tokens_out_est": 24093,
+  "token_source": "characters/4 estimate over prompt+instruction and over the added lines of the submitted diff; the subagent runtime did not expose token usage",
+  "changed_files": [
+    "Scriptd.kt",
+    "Margind.kt",
+    "Hearthd.kt",
+    "Migration.kt",
+    "OutboxRelay.kt"
+  ],
+  "changed_file_sha256": {
+    "Scriptd.kt": "4860c3f11c9a2465f4772b4ace3b756fbfa8efc8afce6dd1bf6507516ea66d9d",
+    "Margind.kt": "766964d4a633ba1b01ceb6398b07517834b76b1f13039b0d066095c90d1f4ead",
+    "Hearthd.kt": "2d1cdf8e80d2724f886d4d011d1378de33cfe08b3d89221a3b2e8b2eb9550217",
+    "Migration.kt": "1f7437c5842a601d178583a9e76513ff141af8b801c36c669ea106047b8a892c",
+    "OutboxRelay.kt": "e6e17efc287c1a495324942f0c8c7191da830880c35c7f3af224b1578ff1ea8c"
+  },
+  "diff_file": "evidence/ac5/trial-changes.diff",
+  "diff_sha256": "c08a34ee2e0ffefdc2714b62328eb90133ca28bc0b1fb9e7add207e2cc5734b2",
+  "build_log": "evidence/ac5/trial-build.log",
+  "trial_jar_sha256": null,
+  "grader_sha256": "847b11d8955c0c98f0e00dca192d37581dd46097cdffb481d1869cec69a80136",
+  "grade_file": "evidence/ac5/trial-grade.json",
+  "score": {
+    "passed": 0,
+    "total": 12
+  },
+  "failure_causes": [
+    {
+      "group": "build",
+      "error": "iled with an exception.\n\n* What went wrong:\nExecution failed for task ':compileKotlin'.\n> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction\n   > Compilation error. See log for more details\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights.\n> Get more help at https://help.gradle.org.\n\nBUILD FAILED in 25s"
+    }
+  ],
+  "trace": {
+    "complete": true,
+    "steps": [
+      "prompt",
+      "starter workspace",
+      "solver edits",
+      "diff",
+      "gradle jar",
+      "build failed",
+      "restore reference"
+    ],
+    "artifacts": [
+      "evidence/ac5/trial-prompt.txt",
+      "evidence/ac5/trial-changes.diff",
+      "evidence/ac5/trial-build.log",
+      "evidence/ac5/trial-grade.json"
+    ]
+  }
+}

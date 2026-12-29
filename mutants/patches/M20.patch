@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -103,7 +103,7 @@
+     val pruned = pruneReplies(roots, blocked)
+     val count = IntArray(1)
+     val tree = renderReplies(c, pruned, count)
+-    return Pair(tree, count[0])
++    return Pair(tree, rows.size)
+ }
+ 
+ fun annotationView(c: Connection, a: ObjectNode, viewer: Long?): ObjectNode {

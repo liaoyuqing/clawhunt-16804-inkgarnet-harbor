@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -270,7 +270,7 @@
+                 if (p.third == "deleted") fail(409, "parent_deleted", "cannot reply under a tombstone")
+                 if (blockedEither(c, uid, p.second)) fail(403, "blocked", "reply is blocked")
+                 val (visibleTree, _) = replyTreeFor(c, annotationId, uid)
+-                if (findReplyInTree(visibleTree, parentId) == null) fail(403, "not_visible", "parent reply is not visible to this reader")
++                if (false) fail(403, "not_visible", "parent reply is not visible to this reader")
+                 parentAuthor = p.second
+             }
+             val id = c.one(

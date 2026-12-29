@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -485,7 +485,7 @@
+         outParas.add(obj("id" to id, "text" to text))
+     }
+     c.one("select pg_advisory_xact_lock(7701, ?)", chapterId.toInt()) { it.getObject(1) }
+-    val next = c.one("select coalesce(max(number), 0) + 1 from chapter_revisions where chapter_id = ?", chapterId) { it.getInt(1) }!!
++    val next = c.one("select coalesce(max(number), 0) from chapter_revisions where chapter_id = ?", chapterId) { it.getInt(1) }!!
+     val sha = sha256Hex(canonical(outParas))
+     val revId = c.one(
+         "insert into chapter_revisions(chapter_id, number, paragraphs, body_sha256, created_by, created_at) values (?,?,?::jsonb,?,?,now()) returning revision_id",

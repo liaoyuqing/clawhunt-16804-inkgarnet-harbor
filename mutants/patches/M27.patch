@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
+@@ -127,7 +127,7 @@
+             "chapter.published" -> {
+                 val authorId = p.get("author_id")?.asLong() ?: return
+                 val recipients = c.rows(
+-                    "select f.follower_id from follows f join users u on u.user_id = f.follower_id where f.followee_id = ? and u.status = 'active' order by f.follower_id asc",
++                    "select f.follower_id from follows f join users u on u.user_id = f.follower_id where f.follower_id = ? and u.status = 'active' order by f.follower_id asc",
+                     authorId
+                 ) { it.getLong(1) }
+                 for (r in recipients) {

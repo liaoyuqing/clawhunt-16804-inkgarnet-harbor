@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-29T14:31:08Z",
+  "ref": {
+    "passed": 12,
+    "total": 12,
+    "groups": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "G8",
+      "G9",
+      "G10",
+      "G11",
+      "G12"
+    ]
+  },
+  "empty": {
+    "passed": 0,
+    "total": 12
+  },
+  "runs": [
+    {
+      "label": "ref",
+      "seconds": 24.55
+    },
+    {
+      "label": "empty",
+      "seconds": 4.06
+    }
+  ],
+  "result": "GRADE ref=12/12 empty=0/12"
+}

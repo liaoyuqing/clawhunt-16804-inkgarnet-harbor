@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -379,7 +379,7 @@
+         val out = db.tx { c ->
+             c.activeUser(uid)
+             val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
+-            c.exec("delete from annotation_likes where annotation_id = ? and user_id = ?", annotationId, uid)
++            c.exec("delete from annotation_likes where annotation_id = ?", annotationId)
+             val count = c.one("select count(*) from annotation_likes where annotation_id = ?", annotationId) { it.getInt(1) } ?: 0
+             obj("liked" to false, "like_count" to count)
+         }

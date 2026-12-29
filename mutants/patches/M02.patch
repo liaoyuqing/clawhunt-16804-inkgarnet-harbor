@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -273,7 +273,7 @@
+             requireWorkReadable(c, workId, uid)
+             val privileged = uid != null && (cRole(c, workId, uid) != null || c.isModerator(uid))
+             val list = c.rows(
+-                "select chapter_id, number, title, state, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(published_at at time zone 'UTC',$TS_SQL) as published_at from chapters where work_id = ? order by number asc",
++                "select chapter_id, number, title, state, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(published_at at time zone 'UTC',$TS_SQL) as published_at from chapters where work_id = ? order by number desc",
+                 workId
+             ) { rs ->
+                 obj(

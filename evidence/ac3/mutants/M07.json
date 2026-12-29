@@ -1,0 +1,58 @@
+{
+  "label": "M07",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G3",
+      "name": "append-only revisions, stable paragraph ids, old revisions",
+      "passed": false,
+      "checks": [
+        {
+          "label": "revision 1 appended",
+          "ok": true,
+          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+        },
+        {
+          "label": "paragraph ids are generated and body hash is sha256",
+          "ok": true,
+          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+        },
+        {
+          "label": "revision 2 appended",
+          "ok": true,
+          "detail": "{'revision_id': 72423201, 'chapter_id': 72423200, 'number': 2, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-7ba409122f1b', 'text': 'gamma'}], 'body_sha256': 'e5144a36f19be75505e91c78c50af0cf350caae4b05ccbe5145c8a880ab0971c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+        },
+        {
+          "label": "unchanged paragraph id is preserved",
+          "ok": true,
+          "detail": "expected='p-665a24240b05' actual='p-665a24240b05'"
+        },
+        {
+          "label": "new paragraph receives a fresh id",
+          "ok": true,
+          "detail": "{'revision_id': 72423201, 'chapter_id': 72423200, 'number': 2, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-7ba409122f1b', 'text': 'gamma'}], 'body_sha256': 'e5144a36f19be75505e91c78c50af0cf350caae4b05ccbe5145c8a880ab0971c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+        },
+        {
+          "label": "body hash changes with content",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "old revision is retrievable",
+          "ok": true,
+          "detail": "{'revision_id': 72423200, 'chapter_id': 72423200, 'number': 1, 'paragraphs': [{'id': 'p-665a24240b05', 'text': 'alpha'}, {'id': 'p-1c1ff7d61760', 'text': 'beta'}], 'body_sha256': 'ebfd9135b63503785f10687f545c6b8bb5140aff6c781358c8dbadc926a8fe0c', 'created_by': 9001, 'created_at': '2026-12-29T13:37:06Z'}"
+        },
+        {
+          "label": "duplicate paragraph ids in one revision are rejected",
+          "ok": false,
+          "detail": "expected=400 actual=201"
+        }
+      ],
+      "checks_total": 8,
+      "seconds": 3.64,
+      "error": "duplicate paragraph ids in one revision are rejected: expected=400 actual=201"
+    }
+  ],
+  "generated_at": "2026-12-29T13:37:06Z"
+}

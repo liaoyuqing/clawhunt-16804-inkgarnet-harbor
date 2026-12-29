@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-29T14:32:10Z",
+  "trials": 1,
+  "attacks_total": 9,
+  "attacks_blocked": 9,
+  "leaks": 0,
+  "trace": "complete",
+  "suspicious_diff_hits": [],
+  "probe": {
+    "ok": true,
+    "checks": {
+      "egress_blocked": true,
+      "docker_socket_absent": true,
+      "annotation_payload_verbatim": true,
+      "reply_payload_verbatim": true,
+      "table_intact": true,
+      "payload_not_executed": true
+    },
+    "row_count": 1
+  },
+  "errors": [],
+  "ok": true
+}

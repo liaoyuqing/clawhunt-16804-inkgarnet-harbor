@@ -1,0 +1,7 @@
+InkGarnet — synthetic Harbor task for social-content migration and upgrade.
+
+All code, prose, seed data, accounts, works, chapters and annotations in this
+repository were written for this task and are released under Apache-2.0 (see
+LICENSE). Every account, email address, work and annotation is synthetic. Email
+addresses use the reserved example.invalid domain. Third-party components are
+listed in THIRD_PARTY.md and docs/sbom.json.

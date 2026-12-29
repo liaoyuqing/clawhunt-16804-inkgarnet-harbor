@@ -1,0 +1,43 @@
+{
+  "label": "M03",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G1",
+      "name": "chapter order and draft isolation",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner creates chapter 1",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "owner creates chapter 2",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "duplicate chapter number is rejected",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "non-positive chapter number is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "draft chapters are hidden from anonymous readers",
+          "ok": false,
+          "detail": "{'work_id': 72212590, 'chapters': [{'chapter_id': 72212590, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T13:33:43Z', 'published_at': None}, {'chapter_id': 72212591, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T13:33:43Z', 'published_at': None}]}"
+        }
+      ],
+      "checks_total": 5,
+      "seconds": 10.69,
+      "error": "draft chapters are hidden from anonymous readers: {'work_id': 72212590, 'chapters': [{'chapter_id': 72212590, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T13:33:43Z', 'published_at': None}, {'chapter_id': 72212591, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T13:33:43Z', 'published_at': None}]}"
+    }
+  ],
+  "generated_at": "2026-12-29T13:33:43Z"
+}

@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -255,7 +255,7 @@
+             if (number <= 0) fail(400, "invalid", "chapter number must be positive")
+             val title = body.reqText("title")
+             val existing = c.one("select chapter_id from chapters where work_id = ? and number = ?", workId, number) { it.getLong(1) }
+-            if (existing != null) fail(409, "chapter_number_taken", "chapter number already exists in this work")
++            if (existing != null && false) fail(409, "chapter_number_taken", "chapter number already exists in this work")
+             val id = c.one(
+                 "insert into chapters(work_id, number, title, state, created_by, created_at) values (?,?,?,'draft',?,now()) returning chapter_id",
+                 workId, number, title, uid

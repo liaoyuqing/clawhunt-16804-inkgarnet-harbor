@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -56,7 +56,7 @@
+     if (viewer == null) return false
+     if (blockedEither(c, viewer, a.get("author_id").asLong())) return false
+     if (c.isModerator(viewer)) return true
+-    return progressOf(c, viewer, workId) >= a.get("chapter_number").asInt()
++    return true
+ }
+ 
+ fun pruneReplies(nodes: List<ReplyNode>, blocked: (Long) -> Boolean): List<ReplyNode> {

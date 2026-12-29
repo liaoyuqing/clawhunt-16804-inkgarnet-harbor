@@ -1,0 +1,229 @@
+{
+  "total": 32,
+  "mutants": [
+    {
+      "id": "M01",
+      "group": "G1",
+      "file": "Scriptd.kt",
+      "description": "duplicate chapter-number guard disabled",
+      "patch": "mutants/patches/M01.patch"
+    },
+    {
+      "id": "M02",
+      "group": "G1",
+      "file": "Scriptd.kt",
+      "description": "chapter list ordered descending",
+      "patch": "mutants/patches/M02.patch"
+    },
+    {
+      "id": "M03",
+      "group": "G1",
+      "file": "Scriptd.kt",
+      "description": "draft filter disabled in public chapter list",
+      "patch": "mutants/patches/M03.patch"
+    },
+    {
+      "id": "M04",
+      "group": "G2",
+      "file": "Scriptd.kt",
+      "description": "revoked invite still accepted",
+      "patch": "mutants/patches/M04.patch"
+    },
+    {
+      "id": "M05",
+      "group": "G2",
+      "file": "Scriptd.kt",
+      "description": "expired invite still accepted",
+      "patch": "mutants/patches/M05.patch"
+    },
+    {
+      "id": "M06",
+      "group": "G2",
+      "file": "Scriptd.kt",
+      "description": "invite token hash comparison disabled",
+      "patch": "mutants/patches/M06.patch"
+    },
+    {
+      "id": "M07",
+      "group": "G3",
+      "file": "Scriptd.kt",
+      "description": "duplicate paragraph id guard disabled",
+      "patch": "mutants/patches/M07.patch"
+    },
+    {
+      "id": "M08",
+      "group": "G3",
+      "file": "Scriptd.kt",
+      "description": "next revision number no longer increments",
+      "patch": "mutants/patches/M08.patch"
+    },
+    {
+      "id": "M09",
+      "group": "G4",
+      "file": "Margind.kt",
+      "description": "range upper bound check disabled",
+      "patch": "mutants/patches/M09.patch"
+    },
+    {
+      "id": "M10",
+      "group": "G4",
+      "file": "Margind.kt",
+      "description": "reversed range guard reduced to negative check",
+      "patch": "mutants/patches/M10.patch"
+    },
+    {
+      "id": "M11",
+      "group": "G4",
+      "file": "Margind.kt",
+      "description": "anchor indexing switched from grapheme clusters to UTF-16 units",
+      "patch": "mutants/patches/M11.patch"
+    },
+    {
+      "id": "M12",
+      "group": "G5",
+      "file": "Scriptd.kt",
+      "description": "stale marking only when the paragraph disappears",
+      "patch": "mutants/patches/M12.patch"
+    },
+    {
+      "id": "M13",
+      "group": "G6",
+      "file": "Margind.kt",
+      "description": "annotation creation progress guard disabled",
+      "patch": "mutants/patches/M13.patch"
+    },
+    {
+      "id": "M14",
+      "group": "G6",
+      "file": "Margind.kt",
+      "description": "direct annotation visibility returns true regardless of progress",
+      "patch": "mutants/patches/M14.patch"
+    },
+    {
+      "id": "M15",
+      "group": "G6",
+      "file": "Hearthd.kt",
+      "description": "notification preview redaction condition disabled",
+      "patch": "mutants/patches/M15.patch"
+    },
+    {
+      "id": "M16",
+      "group": "G7",
+      "file": "Margind.kt",
+      "description": "block check removed from annotation visibility",
+      "patch": "mutants/patches/M16.patch"
+    },
+    {
+      "id": "M17",
+      "group": "G7",
+      "file": "Hearthd.kt",
+      "description": "follow blocked guard disabled",
+      "patch": "mutants/patches/M17.patch"
+    },
+    {
+      "id": "M18",
+      "group": "G8",
+      "file": "Margind.kt",
+      "description": "blocked authors no longer pruned from the reply tree",
+      "patch": "mutants/patches/M18.patch"
+    },
+    {
+      "id": "M19",
+      "group": "G8",
+      "file": "Margind.kt",
+      "description": "tombstones rendered as visible replies",
+      "patch": "mutants/patches/M19.patch"
+    },
+    {
+      "id": "M20",
+      "group": "G8",
+      "file": "Margind.kt",
+      "description": "reply count taken from raw row count instead of the visible tree",
+      "patch": "mutants/patches/M20.patch"
+    },
+    {
+      "id": "M21",
+      "group": "G8",
+      "file": "Margind.kt",
+      "description": "hidden-parent reply guard disabled",
+      "patch": "mutants/patches/M21.patch"
+    },
+    {
+      "id": "M22",
+      "group": "G9",
+      "file": "Hearthd.kt",
+      "description": "self-follow guard disabled",
+      "patch": "mutants/patches/M22.patch"
+    },
+    {
+      "id": "M23",
+      "group": "G9",
+      "file": "Margind.kt",
+      "description": "like insert conflict handling removed",
+      "patch": "mutants/patches/M23.patch"
+    },
+    {
+      "id": "M24",
+      "group": "G9",
+      "file": "Margind.kt",
+      "description": "unlike deletes likes of every user",
+      "patch": "mutants/patches/M24.patch"
+    },
+    {
+      "id": "M25",
+      "group": "G10",
+      "file": "Scriptd.kt",
+      "description": "publish no longer requires a revision",
+      "patch": "mutants/patches/M25.patch"
+    },
+    {
+      "id": "M26",
+      "group": "G10",
+      "file": "OutboxRelay.kt",
+      "description": "notification dedupe key made non-deterministic for chapter events",
+      "patch": "mutants/patches/M26.patch"
+    },
+    {
+      "id": "M27",
+      "group": "G10",
+      "file": "OutboxRelay.kt",
+      "description": "chapter notification recipients selected by wrong join column",
+      "patch": "mutants/patches/M27.patch"
+    },
+    {
+      "id": "M28",
+      "group": "G11",
+      "file": "Migration.kt",
+      "description": "reconcile ignores per-key digest mismatches",
+      "patch": "mutants/patches/M28.patch"
+    },
+    {
+      "id": "M29",
+      "group": "G11",
+      "file": "Migration.kt",
+      "description": "cutover no longer switches the legacy store to read-only",
+      "patch": "mutants/patches/M29.patch"
+    },
+    {
+      "id": "M30",
+      "group": "G12",
+      "file": "Hearthd.kt",
+      "description": "takedown keeps the work publicly active",
+      "patch": "mutants/patches/M30.patch"
+    },
+    {
+      "id": "M31",
+      "group": "G12",
+      "file": "Hearthd.kt",
+      "description": "audit verifier no longer compares chain hashes",
+      "patch": "mutants/patches/M31.patch"
+    },
+    {
+      "id": "M32",
+      "group": "G12",
+      "file": "Hearthd.kt",
+      "description": "account deletion keeps email and bio",
+      "patch": "mutants/patches/M32.patch"
+    }
+  ]
+}

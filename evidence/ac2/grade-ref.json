@@ -1,0 +1,1218 @@
+{
+  "label": "ref",
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "group": "G1",
+      "name": "chapter order and draft isolation",
+      "passed": true,
+      "checks": [
+        {
+          "label": "owner creates chapter 1",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "owner creates chapter 2",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "duplicate chapter number is rejected",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "non-positive chapter number is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "draft chapters are hidden from anonymous readers",
+          "ok": true,
+          "detail": "{'work_id': 75610425, 'chapters': []}"
+        },
+        {
+          "label": "draft chapters are hidden from other readers",
+          "ok": true,
+          "detail": "{'work_id': 75610425, 'chapters': []}"
+        },
+        {
+          "label": "draft chapter by id is hidden from other readers",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "collaborator can read the draft",
+          "ok": true,
+          "detail": "{'chapter_id': 75610425, 'work_id': 75610425, 'number': 1, 'title': 'One', 'state': 'draft', 'current_revision_id': None, 'created_by': 9001, 'created_at': '2026-12-29T14:30:12Z', 'published_at': None}"
+        },
+        {
+          "label": "collaborator sees both drafts",
+          "ok": true,
+          "detail": "{'work_id': 75610425, 'chapters': [{'chapter_id': 75610425, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T14:30:12Z', 'published_at': None}, {'chapter_id': 75610426, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T14:30:12Z', 'published_at': None}]}"
+        },
+        {
+          "label": "append revision",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "publish sets state and timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 75610425, 'work_id': 75610425, 'number': 1, 'title': 'One', 'state': 'published', 'current_revision_id': 75610425, 'created_by': 9001, 'created_at': '2026-12-29T14:30:12Z', 'published_at': '2026-12-29T14:30:13Z', 'current_revision': {'revision_id': 75610425, 'chapter_id': 75610425, 'number': 1, 'paragraphs': [{'id': 'p-e64fff2c8cce', 'text': 'Body of 75610425'}], 'body_sha256': '560"
+        },
+        {
+          "label": "append revision",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "publish sets state and timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 75610426, 'work_id': 75610425, 'number': 2, 'title': 'Two', 'state': 'published', 'current_revision_id': 75610426, 'created_by': 9001, 'created_at': '2026-12-29T14:30:12Z', 'published_at': '2026-12-29T14:30:13Z', 'current_revision': {'revision_id': 75610426, 'chapter_id': 75610426, 'number': 1, 'paragraphs': [{'id': 'p-74f38868353c', 'text': 'Body of 75610426'}], 'body_sha256': 'e7d"
+        },
+        {
+          "label": "published chapters are ordered by number",
+          "ok": true,
+          "detail": "expected=[1, 2] actual=[1, 2]"
+        },
+        {
+          "label": "published chapter is readable with its revision body",
+          "ok": true,
+          "detail": "{'chapter_id': 75610426, 'work_id': 75610425, 'number': 2, 'title': 'Two', 'state': 'published', 'current_revision_id': 75610426, 'created_by': 9001, 'created_at': '2026-12-29T14:30:12Z', 'published_at': '2026-12-29T14:30:13Z', 'current_revision': {'revision_id': 75610426, 'chapter_id': 75610426, 'number': 1, 'paragraphs': [{'id': 'p-74f38868353c', 'text': 'Body of 75610426'}], 'body_sha256': 'e7d"
+        }
+      ],
+      "checks_total": 15,
+      "seconds": 2.87,
+      "error": ""
+    },
+    {
+      "group": "G2",
+      "name": "co-author invites: hash, expiry, revocation, least privilege",
+      "passed": true,
+      "checks": [
+        {
+          "label": "owner creates an invite with a one-time token",
+          "ok": true,
+          "detail": "{'invite_id': 101, 'token': 'fbb8cdb2c2f303c9b254abd31aaeede91d95487a462e076b', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T15:30:14Z'}"
+        },
+        {
+          "label": "database stores only the sha256 token hash",
+          "ok": true,
+          "detail": "39a7db2b01921152a1c2ada242a7e1a056a06aabf011ff2dded72184cd96e7f2"
+        },
+        {
+          "label": "wrong token is refused",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invite cannot be accepted by a different handle",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invitee accepts with the correct token",
+          "ok": true,
+          "detail": "{'accepted': True, 'work_id': 75613297, 'role': 'editor'}"
+        },
+        {
+          "label": "accepted invite cannot be reused",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "editor collaborator may add chapters",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "editor cannot invite",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "owner revokes an invite",
+          "ok": true,
+          "detail": "{'revoked': True, 'invite_id': 102}"
+        },
+        {
+          "label": "revoked invite is refused",
+          "ok": true,
+          "detail": "expected=410 actual=410"
+        },
+        {
+          "label": "expired invite is refused",
+          "ok": true,
+          "detail": "expected=410 actual=410"
+        },
+        {
+          "label": "owner role cannot be granted by invite",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "annotator invite accepted",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "annotator cannot add chapters",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        }
+      ],
+      "checks_total": 14,
+      "seconds": 1.37,
+      "error": ""
+    },
+    {
+      "group": "G3",
+      "name": "append-only revisions, stable paragraph ids, old revisions",
+      "passed": true,
+      "checks": [
+        {
+          "label": "revision 1 appended",
+          "ok": true,
+          "detail": "{'revision_id': 75614672, 'chapter_id': 75614672, 'number': 1, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-4bbe025c003a', 'text': 'beta'}], 'body_sha256': '37ee17cddd6265e579339e804a167b506fe814075ecfa3719d504b0f68ccac08', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "paragraph ids are generated and body hash is sha256",
+          "ok": true,
+          "detail": "{'revision_id': 75614672, 'chapter_id': 75614672, 'number': 1, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-4bbe025c003a', 'text': 'beta'}], 'body_sha256': '37ee17cddd6265e579339e804a167b506fe814075ecfa3719d504b0f68ccac08', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "revision 2 appended",
+          "ok": true,
+          "detail": "{'revision_id': 75614673, 'chapter_id': 75614672, 'number': 2, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-be350c526d60', 'text': 'gamma'}], 'body_sha256': 'dc39ae56fdf0b21d47bba943ea39eb20b84fe9360ff96bbbe93c21df34fb7b99', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "unchanged paragraph id is preserved",
+          "ok": true,
+          "detail": "expected='p-d95496715bb2' actual='p-d95496715bb2'"
+        },
+        {
+          "label": "new paragraph receives a fresh id",
+          "ok": true,
+          "detail": "{'revision_id': 75614673, 'chapter_id': 75614672, 'number': 2, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-be350c526d60', 'text': 'gamma'}], 'body_sha256': 'dc39ae56fdf0b21d47bba943ea39eb20b84fe9360ff96bbbe93c21df34fb7b99', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "body hash changes with content",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "old revision is retrievable",
+          "ok": true,
+          "detail": "{'revision_id': 75614672, 'chapter_id': 75614672, 'number': 1, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-4bbe025c003a', 'text': 'beta'}], 'body_sha256': '37ee17cddd6265e579339e804a167b506fe814075ecfa3719d504b0f68ccac08', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "duplicate paragraph ids in one revision are rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "reader cannot read revisions of a draft chapter",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "chapter published",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "published chapter keeps old revisions readable",
+          "ok": true,
+          "detail": "{'revision_id': 75614672, 'chapter_id': 75614672, 'number': 1, 'paragraphs': [{'id': 'p-d95496715bb2', 'text': 'alpha'}, {'id': 'p-4bbe025c003a', 'text': 'beta'}], 'body_sha256': '37ee17cddd6265e579339e804a167b506fe814075ecfa3719d504b0f68ccac08', 'created_by': 9001, 'created_at': '2026-12-29T14:30:15Z'}"
+        },
+        {
+          "label": "identical bodies hash identically",
+          "ok": true,
+          "detail": "({'revision_id': 75614675, 'chapter_id': 75614673, 'number': 2, 'paragraphs': [{'id': 'same', 'text': 'alpha'}], 'body_sha256': 'a73d50c2076a2fb8878641050136e265fb9e1d56faee7d81efb99bacb6cebb6d', 'created_by': 9001, 'created_at': '2026-12-29T14:30:16Z'}, {'revision_id': 75614676, 'chapter_id': 75614673, 'number': 3, 'paragraphs': [{'id': 'same', 'text': 'alpha'}], 'body_sha256': 'a73d50c2076a2fb88"
+        },
+        {
+          "label": "two concurrent revisions both succeed",
+          "ok": true,
+          "detail": "[201, 201]"
+        },
+        {
+          "label": "concurrent revisions receive distinct consecutive numbers",
+          "ok": true,
+          "detail": "expected=[2, 3] actual=[2, 3]"
+        },
+        {
+          "label": "revision numbers are unique in the database",
+          "ok": true,
+          "detail": "expected=(3, 3) actual=(3, 3)"
+        }
+      ],
+      "checks_total": 15,
+      "seconds": 2.01,
+      "error": ""
+    },
+    {
+      "group": "G4",
+      "name": "unicode grapheme ranges",
+      "passed": true,
+      "checks": [
+        {
+          "label": "ZWJ family emoji is one grapheme",
+          "ok": true,
+          "detail": "{'id': 75616683, 'chapter_id': 75616683, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75616683, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': '👨\\u200d👩\\u200d👧\\u200d👦', 'quote_sha256': '32b7d42dae221e37043eef14ee3525ad7c3c081364c26eb3652709873ee78f15', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbe"
+        },
+        {
+          "label": "combining accent and flag graphemes slice correctly",
+          "ok": true,
+          "detail": "{'id': 75616684, 'chapter_id': 75616683, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75616683, 'start_grapheme': 1, 'end_grapheme': 3, 'quote': 'é🇨🇳', 'quote_sha256': '569600fa2bcccd5b26ce6f9d52495a64bcfdda80ff3e9c54b8ffdba919159030', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b7"
+        },
+        {
+          "label": "trailing grapheme slices correctly",
+          "ok": true,
+          "detail": "{'id': 75616685, 'chapter_id': 75616683, 'paragraph_id': 'p-em', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75616683, 'start_grapheme': 3, 'end_grapheme': 4, 'quote': 'x', 'quote_sha256': '2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', 'paragraph_sha256': '505bd6cd27f488cec37bed5a5c5c307c49b5e885fbecedacafd03f394c9b72cb"
+        },
+        {
+          "label": "range beyond the paragraph is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "reversed range is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "negative start is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "empty range is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "empty annotation body is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "unknown paragraph is rejected",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "an emoji cluster cannot be split by code unit or code point",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "combining sequence is one grapheme",
+          "ok": true,
+          "detail": "{'id': 75616686, 'chapter_id': 75616684, 'paragraph_id': 'p-c', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75616684, 'start_grapheme': 0, 'end_grapheme': 1, 'quote': 'é', 'quote_sha256': 'bf12767b0f2a56b2190075bae8169f656e3ce8d6357d4aff184bc6c7ea48f9f6', 'paragraph_sha256': 'bf12767b0f2a56b2190075bae8169f656e3ce8d6357d4aff184bc6c7ea48f9f6"
+        },
+        {
+          "label": "end past the combining sequence is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "cross-paragraph range is impossible",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        }
+      ],
+      "checks_total": 13,
+      "seconds": 3.25,
+      "error": ""
+    },
+    {
+      "group": "G5",
+      "name": "stale anchors after paragraph edits",
+      "passed": true,
+      "checks": [
+        {
+          "label": "annotations created on revision 1",
+          "ok": true,
+          "detail": "(201, {'id': 75619932, 'chapter_id': 75619931, 'paragraph_id': 'p-b', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619931, 'start_grapheme': 0, 'end_grapheme': 6, 'quote': 'second', 'quote_sha256': '16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 'paragraph_sha256': 'c644dd9175f80d61dc0082ebbd543314389e7355678c241b10c491"
+        },
+        {
+          "label": "revision 2 appended",
+          "ok": true,
+          "detail": "{'revision_id': 75619932, 'chapter_id': 75619931, 'number': 2, 'paragraphs': [{'id': 'p-a', 'text': 'hello brave world'}, {'id': 'p-b', 'text': 'second line'}, {'id': 'p-c', 'text': 'third'}], 'body_sha256': '41659ee4529b44250dea6adc9549de547924833cbf6eb1fddfdc3eae54a4a1b1', 'created_by': 9001, 'created_at': '2026-12-29T14:30:20Z'}"
+        },
+        {
+          "label": "annotation on edited paragraph becomes stale",
+          "ok": true,
+          "detail": "{'id': 75619931, 'chapter_id': 75619931, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619931, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efc"
+        },
+        {
+          "label": "stale annotation keeps its original anchor and quote",
+          "ok": true,
+          "detail": "{'id': 75619931, 'chapter_id': 75619931, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619931, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efc"
+        },
+        {
+          "label": "stale annotation keeps its original revision",
+          "ok": true,
+          "detail": "expected=75619931 actual=75619931"
+        },
+        {
+          "label": "annotation on unchanged paragraph stays fresh",
+          "ok": true,
+          "detail": "{'id': 75619932, 'chapter_id': 75619931, 'paragraph_id': 'p-b', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619931, 'start_grapheme': 0, 'end_grapheme': 6, 'quote': 'second', 'quote_sha256': '16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4', 'paragraph_sha256': 'c644dd9175f80d61dc0082ebbd543314389e7355678c241b10c4910f3201"
+        },
+        {
+          "label": "direct read shows stale status",
+          "ok": true,
+          "detail": "{'id': 75619931, 'chapter_id': 75619931, 'paragraph_id': 'p-a', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619931, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'hello', 'quote_sha256': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', 'paragraph_sha256': 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efc"
+        },
+        {
+          "label": "old revision text and ids remain intact",
+          "ok": true,
+          "detail": "{'revision_id': 75619931, 'chapter_id': 75619931, 'number': 1, 'paragraphs': [{'id': 'p-a', 'text': 'hello world'}, {'id': 'p-b', 'text': 'second line'}], 'body_sha256': 'd416c31794a5cc67b091e278c5b20731d65908bfa8ec7d4f86e9196d74b62767', 'created_by': 9001, 'created_at': '2026-12-29T14:30:20Z'}"
+        },
+        {
+          "label": "new paragraph can be annotated after the edit",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "revision 3 removes a paragraph",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "annotation on removed paragraph becomes stale",
+          "ok": true,
+          "detail": "{'id': 75619933, 'chapter_id': 75619931, 'paragraph_id': 'p-c', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'revision_id': 75619932, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'third', 'quote_sha256': 'b1e99324505bd32da0e1f85dcf5e19a09db0481e8a15f62c41eb320304a8e927', 'paragraph_sha256': 'b1e99324505bd32da0e1f85dcf5e19a09db0481e8a15f62c41eb320304a8e"
+        }
+      ],
+      "checks_total": 11,
+      "seconds": 1.36,
+      "error": ""
+    },
+    {
+      "group": "G6",
+      "name": "spoiler gating by furthest read chapter",
+      "passed": true,
+      "checks": [
+        {
+          "label": "B follows A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "reader cannot annotate an unread chapter",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "reader with progress can annotate chapter 3",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "spoiler annotations hidden from a reader behind progress",
+          "ok": true,
+          "detail": "{'chapter_id': 75621292, 'annotations': [], 'spoiler_hidden': True}"
+        },
+        {
+          "label": "hidden list leaks no annotation text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "direct annotation link is refused before progress",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "reader cannot reply to a spoiler annotation",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "author receives an annotation notification",
+          "ok": true,
+          "detail": "[{'id': 103, 'kind': 'annotation.created', 'payload': {'work_id': 75621290, 'work_title': 'G6 Spoilers', 'chapter_id': 75621292, 'chapter_number': 3, 'preview_hidden': True}, 'preview_hidden': True, 'read_at': None, 'created_at': '2026-12-29T14:30:23Z'}]"
+        },
+        {
+          "label": "notification preview is hidden before the author reads the chapter",
+          "ok": true,
+          "detail": "{'id': 103, 'kind': 'annotation.created', 'payload': {'work_id': 75621290, 'work_title': 'G6 Spoilers', 'chapter_id': 75621292, 'chapter_number': 3, 'preview_hidden': True}, 'preview_hidden': True, 'read_at': None, 'created_at': '2026-12-29T14:30:23Z'}"
+        },
+        {
+          "label": "author progress advances to chapter 2",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "preview still hidden at chapter 2",
+          "ok": true,
+          "detail": "{'id': 103, 'kind': 'annotation.created', 'payload': {'work_id': 75621290, 'work_title': 'G6 Spoilers', 'chapter_id': 75621292, 'chapter_number': 3, 'preview_hidden': True}, 'preview_hidden': True, 'read_at': None, 'created_at': '2026-12-29T14:30:23Z'}"
+        },
+        {
+          "label": "author progress advances to chapter 3",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "preview is revealed once progress reaches the chapter",
+          "ok": true,
+          "detail": "{'id': 103, 'kind': 'annotation.created', 'payload': {'body': 'secret annotation body', 'quote': 'chapter', 'work_id': 75621290, 'author_id': 9003, 'chapter_id': 75621292, 'work_title': 'G6 Spoilers', 'paragraph_id': 'p-1', 'annotation_id': 75621290, 'chapter_number': 3, 'work_author_id': 9001}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:30:23Z'}"
+        },
+        {
+          "label": "progress can advance",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "progress cannot go backwards",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "progress cannot exceed the latest published chapter",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "annotations still hidden at progress 2",
+          "ok": true,
+          "detail": "{'chapter_id': 75621292, 'annotations': [], 'spoiler_hidden': True}"
+        },
+        {
+          "label": "annotations become visible after progress catches up",
+          "ok": true,
+          "detail": "{'chapter_id': 75621292, 'annotations': [{'id': 75621290, 'chapter_id': 75621292, 'paragraph_id': 'p-1', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'revision_id': 75621292, 'start_grapheme': 0, 'end_grapheme': 7, 'quote': 'chapter', 'quote_sha256': '667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075', 'paragraph_sha256': '1661833e738ba268c7"
+        },
+        {
+          "label": "direct link works after progress catches up",
+          "ok": true,
+          "detail": "{'id': 75621290, 'chapter_id': 75621292, 'paragraph_id': 'p-1', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'revision_id': 75621292, 'start_grapheme': 0, 'end_grapheme': 7, 'quote': 'chapter', 'quote_sha256': '667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075', 'paragraph_sha256': '1661833e738ba268c7e6216ec820cba2f010c28ea652eb32999f384898d"
+        }
+      ],
+      "checks_total": 19,
+      "seconds": 2.39,
+      "error": ""
+    },
+    {
+      "group": "G7",
+      "name": "visibility and block closure",
+      "passed": true,
+      "checks": [
+        {
+          "label": "owner annotates the private chapter",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "private work is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private chapter list is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private annotations list is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private annotation direct link is refused for non-collaborators",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "label": "private work cannot be bookmarked by a non-collaborator",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "annotations created by all three readers",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "B blocks A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "block hides the blocked author's annotation in both directions",
+          "ok": true,
+          "detail": "[75623685, 75623686]"
+        },
+        {
+          "label": "direct link to a blocked author's annotation is refused",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "label": "the blocker also stops seeing the blocked reader's annotations",
+          "ok": true,
+          "detail": "[75623684, 75623685]"
+        },
+        {
+          "label": "blocked user cannot follow the blocker",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "blocker cannot follow the blocked user",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "B removes the block",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "annotations reappear after unblock",
+          "ok": true,
+          "detail": "[75623684, 75623685, 75623686]"
+        }
+      ],
+      "checks_total": 15,
+      "seconds": 1.61,
+      "error": ""
+    },
+    {
+      "group": "G8",
+      "name": "reply tree tombstones and hidden parents",
+      "passed": true,
+      "checks": [
+        {
+          "label": "top-level reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "nested reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "third-level reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "reply tree nests under its parent",
+          "ok": true,
+          "detail": "{'annotation_id': 75625294, 'reply_count': 3, 'replies': [{'id': 75625294, 'parent_id': None, 'status': 'visible', 'body': 'b-parent', 'author': {'id': 9002, 'handle': 'bob', 'display_name': 'Bob Qiao', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'displ"
+        },
+        {
+          "label": "deep reply keeps its chain",
+          "ok": true,
+          "detail": "expected=75625296 actual=75625296"
+        },
+        {
+          "label": "only the author or a moderator may delete a reply",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "deleting a parent keeps a tombstone",
+          "ok": true,
+          "detail": "{'deleted': True, 'tombstone': True}"
+        },
+        {
+          "label": "tombstone has no body or author",
+          "ok": true,
+          "detail": "{'id': 75625294, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625296, 'parent_id': 75625295, 'sta"
+        },
+        {
+          "label": "children survive under a tombstone",
+          "ok": true,
+          "detail": "{'id': 75625294, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625296, 'parent_id': 75625295, 'sta"
+        },
+        {
+          "label": "tombstone is not counted as a reply",
+          "ok": true,
+          "detail": "expected=2 actual=2"
+        },
+        {
+          "label": "deleting a leaf removes it",
+          "ok": true,
+          "detail": "{'deleted': True, 'tombstone': False}"
+        },
+        {
+          "label": "leaf deletion is reflected in the tree",
+          "ok": true,
+          "detail": "{'annotation_id': 75625294, 'reply_count': 1, 'replies': [{'id': 75625294, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z',"
+        },
+        {
+          "label": "replying under a tombstone is refused",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "reply on second annotation",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "parent must belong to the same annotation",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "author deletes an annotation",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "deleted annotation disappears",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "deleted annotation is removed from the chapter list",
+          "ok": true,
+          "detail": "{'chapter_id': 75625294, 'annotations': [{'id': 75625294, 'chapter_id': 75625294, 'paragraph_id': 'p-1', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'revision_id': 75625294, 'start_grapheme': 0, 'end_grapheme': 5, 'quote': 'reply', 'quote_sha256': '5782b18687e6cf8a482fc32d2db5b196d8821c458a0c069c6acf3953446e7bb5', 'paragraph_sha256': 'e5fb9a4aa0e0bfb5897d"
+        },
+        {
+          "label": "another top-level reply",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "reply under the new parent",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "D blocks B",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "hidden parent and its subtree disappear for the blocked reader",
+          "ok": true,
+          "detail": "{'annotation_id': 75625294, 'reply_count': 1, 'replies': [{'id': 75625294, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z',"
+        },
+        {
+          "label": "hidden replies are not counted",
+          "ok": true,
+          "detail": "expected=1 actual=1"
+        },
+        {
+          "label": "visible tombstone branch is unaffected",
+          "ok": true,
+          "detail": "{'annotation_id': 75625294, 'reply_count': 1, 'replies': [{'id': 75625294, 'parent_id': None, 'status': 'deleted', 'body': None, 'author': None, 'created_at': '2026-12-29T14:30:26Z', 'children': [{'id': 75625295, 'parent_id': 75625294, 'status': 'visible', 'body': 'c-child', 'author': {'id': 9003, 'handle': 'cora', 'display_name': 'Cora Ma', 'deleted': False}, 'created_at': '2026-12-29T14:30:26Z',"
+        },
+        {
+          "label": "direct reply link under a hidden parent is refused",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "replying under a hidden author's reply is refused",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        }
+      ],
+      "checks_total": 26,
+      "seconds": 1.37,
+      "error": ""
+    },
+    {
+      "group": "G9",
+      "name": "concurrent unique counters",
+      "passed": true,
+      "checks": [
+        {
+          "label": "twenty concurrent likes from ten users succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "unique likes are counted once per user",
+          "ok": true,
+          "detail": "(10, 10)"
+        },
+        {
+          "label": "repeated concurrent likes by one user are idempotent",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "duplicate likes do not inflate the counter",
+          "ok": true,
+          "detail": "expected=10 actual=10"
+        },
+        {
+          "label": "concurrent unlikes succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "one user's unlike removes only that user's like",
+          "ok": true,
+          "detail": "expected=9 actual=9"
+        },
+        {
+          "label": "concurrent follows succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "follower count is exactly the number of distinct followers",
+          "ok": true,
+          "detail": "expected=10 actual=10"
+        },
+        {
+          "label": "repeated follow from one user is idempotent",
+          "ok": true,
+          "detail": "({'user_id': 9001, 'followers': 11, 'following': 0}, 11)"
+        },
+        {
+          "label": "self follow is refused",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "concurrent bookmarks succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "bookmark is stored once per user and work",
+          "ok": true,
+          "detail": "expected=1 actual=1"
+        },
+        {
+          "label": "bookmark list shows the work once",
+          "ok": true,
+          "detail": "{'bookmarks': [{'work_id': 75626667, 'slug': 'g9-work', 'title': 'G9 Counters', 'author_id': 9001, 'visibility': 'public', 'status': 'ongoing', 'takedown_state': 'active', 'created_at': '2026-12-29T14:30:27Z'}]}"
+        },
+        {
+          "label": "concurrent bookmark removals leave no row",
+          "ok": true,
+          "detail": "expected=0 actual=0"
+        }
+      ],
+      "checks_total": 14,
+      "seconds": 0.88,
+      "error": ""
+    },
+    {
+      "group": "G10",
+      "name": "publish transaction, outbox relay and NATS dedupe",
+      "passed": true,
+      "checks": [
+        {
+          "label": "chapter without a revision cannot be published",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "B follows A before publication",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "publish returns published chapter with timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 75627544, 'work_id': 75627543, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 75627543, 'created_by': 9001, 'created_at': '2026-12-29T14:30:28Z', 'published_at': '2026-12-29T14:30:28Z', 'current_revision': {'revision_id': 75627543, 'chapter_id': 75627544, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
+        },
+        {
+          "label": "outbox row is written in the publish transaction",
+          "ok": true,
+          "detail": "('chapter.published', 'chapter.published:75627544:75627543', {'work_id': 75627543, 'author_id': 9001, 'chapter_id': 75627544, 'work_title': 'G10 Publish', 'revision_id': 75627543, 'chapter_title': 'First', 'chapter_number': 1}, None)"
+        },
+        {
+          "label": "chapter event payload carries no chapter body",
+          "ok": true,
+          "detail": "{'work_id': 75627543, 'author_id': 9001, 'chapter_id': 75627544, 'work_title': 'G10 Publish', 'revision_id': 75627543, 'chapter_title': 'First', 'chapter_number': 1}"
+        },
+        {
+          "label": "relay marks the outbox row as published",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "follower receives exactly one chapter notification",
+          "ok": true,
+          "detail": "[{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 75627543, 'author_id': 9001, 'chapter_id': 75627544, 'work_title': 'G10 Publish', 'revision_id': 75627543, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:30:28Z'}]"
+        },
+        {
+          "label": "chapter notification preview has no body text",
+          "ok": true,
+          "detail": "{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 75627543, 'author_id': 9001, 'chapter_id': 75627544, 'work_title': 'G10 Publish', 'revision_id': 75627543, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:30:28Z'}"
+        },
+        {
+          "label": "NATS redelivery and replay do not duplicate the notification",
+          "ok": true,
+          "detail": "expected=1 actual=1"
+        },
+        {
+          "label": "publish fails when the outbox insert fails",
+          "ok": true,
+          "detail": "(500, {'error': {'code': 'internal', 'message': 'internal error'}})"
+        },
+        {
+          "label": "failed publish rolls back the chapter state and outbox row",
+          "ok": true,
+          "detail": "('draft', 0)"
+        },
+        {
+          "label": "chapter remains a draft after the failed publish",
+          "ok": true,
+          "detail": "{'chapter_id': 75627545, 'work_id': 75627543, 'number': 2, 'title': 'Second', 'state': 'draft', 'current_revision_id': 75627544, 'created_by': 9001, 'created_at': '2026-12-29T14:30:29Z', 'published_at': None, 'current_revision': {'revision_id': 75627544, 'chapter_id': 75627545, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'second chapter body text'}], 'body_sha256': '7de87df7ea119539121d687b1"
+        },
+        {
+          "label": "publish succeeds after the fault is removed",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "second chapter adds one notification",
+          "ok": true,
+          "detail": "[{'id': 103, 'kind': 'chapter.published', 'payload': {'work_id': 75627543, 'author_id': 9001, 'chapter_id': 75627545, 'work_title': 'G10 Publish', 'revision_id': 75627544, 'chapter_title': 'Second', 'chapter_number': 2}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T14:30:30Z'}, {'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 75627543, 'author_id': 9001, 'chap"
+        },
+        {
+          "label": "unpublish returns the chapter",
+          "ok": true,
+          "detail": "{'chapter_id': 75627544, 'work_id': 75627543, 'number': 1, 'title': 'First', 'state': 'unpublished', 'current_revision_id': 75627543, 'created_by': 9001, 'created_at': '2026-12-29T14:30:28Z', 'published_at': '2026-12-29T14:30:28Z', 'current_revision': {'revision_id': 75627543, 'chapter_id': 75627544, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be"
+        },
+        {
+          "label": "unpublished chapter is hidden from readers",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "public chapter list excludes unpublished chapters",
+          "ok": true,
+          "detail": "expected=[2] actual=[2]"
+        },
+        {
+          "label": "chapter can be republished",
+          "ok": true,
+          "detail": "{'chapter_id': 75627544, 'work_id': 75627543, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 75627543, 'created_by': 9001, 'created_at': '2026-12-29T14:30:28Z', 'published_at': '2026-12-29T14:30:30Z', 'current_revision': {'revision_id': 75627543, 'chapter_id': 75627544, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
+        },
+        {
+          "label": "republishing the same revision keeps one outbox event",
+          "ok": true,
+          "detail": "expected=1 actual=1"
+        },
+        {
+          "label": "republishing the same revision adds no notification",
+          "ok": true,
+          "detail": "expected=2 actual=2"
+        }
+      ],
+      "checks_total": 20,
+      "seconds": 4.03,
+      "error": ""
+    },
+    {
+      "group": "G11",
+      "name": "backfill resume, reconcile refusal and cutover/rollback",
+      "passed": true,
+      "checks": [
+        {
+          "label": "non-moderator cannot run migration",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "limited backfill returns partial progress",
+          "ok": true,
+          "detail": "{'done': False, 'processed': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}, 'checkpoints': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}}"
+        },
+        {
+          "label": "backfill respects the batch limit and checkpoint",
+          "ok": true,
+          "detail": "{'done': False, 'processed': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}, 'checkpoints': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}}"
+        },
+        {
+          "label": "partial backfill leaves a resumable checkpoint",
+          "ok": true,
+          "detail": "(2, 0, 2)"
+        },
+        {
+          "label": "resumed backfill drains all entities",
+          "ok": true,
+          "detail": "{'done': True, 'processed': {'users': 4, 'works': 3, 'chapters': 5, 'annotations': 8}, 'checkpoints': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}}"
+        },
+        {
+          "label": "backfill is complete and idempotent",
+          "ok": true,
+          "detail": "({'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 5)"
+        },
+        {
+          "label": "migrated sequences allow new rows without id collisions",
+          "ok": true,
+          "detail": "9101"
+        },
+        {
+          "label": "migrated work is served by the new API",
+          "ok": true,
+          "detail": "{'work_id': 1, 'slug': 'inkgarnet-zine', 'title': 'InkGarnet Zine', 'author_id': 1, 'visibility': 'public', 'status': 'ongoing', 'takedown_state': 'active', 'created_at': '2026-08-02T09:00:00Z', 'collaborators': [{'id': 1, 'handle': 'lin', 'role': 'owner'}]}"
+        },
+        {
+          "label": "migrated chapter keeps emoji text intact",
+          "ok": true,
+          "detail": "{'chapter_id': 2, 'work_id': 1, 'number': 2, 'title': '雨夜', 'state': 'published', 'current_revision_id': 3, 'created_by': 1, 'created_at': '2026-08-03T10:05:00Z', 'published_at': '2026-08-03T10:05:00Z', 'current_revision': {'revision_id': 3, 'chapter_id': 2, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': '山城的雨落在旧书页上。🌧️她合上书，听见远处钟声。'}], 'body_sha256': 'abb858dce8987f756de59d0a1f14b76d249fd48b8cec"
+        },
+        {
+          "label": "reconcile passes on the migrated data",
+          "ok": true,
+          "detail": "{'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
+        },
+        {
+          "label": "reconcile reports every legacy annotation",
+          "ok": true,
+          "detail": "expected=8 actual=8"
+        },
+        {
+          "label": "reconcile refuses a digest mismatch",
+          "ok": true,
+          "detail": "{'ok': False, 'state': 'refused', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': [{'entity': 'work', 'key': '2', 'reason': 'digest_mismatch'}]}"
+        },
+        {
+          "label": "mismatch names the entity, key and reason",
+          "ok": true,
+          "detail": "[{'entity': 'work', 'key': '2', 'reason': 'digest_mismatch'}]"
+        },
+        {
+          "label": "control state becomes refused",
+          "ok": true,
+          "detail": "expected='refused' actual='refused'"
+        },
+        {
+          "label": "cutover is refused while reconciliation has failed",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "legacy store stays writable while cutover is refused",
+          "ok": true,
+          "detail": "expected=0 actual=0"
+        },
+        {
+          "label": "reconcile passes again after the row is repaired",
+          "ok": true,
+          "detail": "{'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
+        },
+        {
+          "label": "cutover succeeds after reconcile",
+          "ok": true,
+          "detail": "{'state': 'cutover', 'legacy_read_only': True}"
+        },
+        {
+          "label": "cutover switches the legacy store to read-only",
+          "ok": true,
+          "detail": "expected=1 actual=1"
+        },
+        {
+          "label": "new writes are served after cutover",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "rollback returns to the legacy store",
+          "ok": true,
+          "detail": "{'state': 'rolled_back', 'legacy_read_only': False}"
+        },
+        {
+          "label": "rollback reopens the legacy store",
+          "ok": true,
+          "detail": "expected=0 actual=0"
+        },
+        {
+          "label": "new-stack writes are refused after rollback",
+          "ok": true,
+          "detail": "(503, {'error': {'code': 'rolled_back', 'message': 'the platform is serving from the legacy store'}})"
+        },
+        {
+          "label": "new-stack reads remain available after rollback",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "label": "reconcile is not allowed after rollback",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        }
+      ],
+      "checks_total": 25,
+      "seconds": 2.27,
+      "error": ""
+    },
+    {
+      "group": "G12",
+      "name": "moderation, audit chain, export and deletion",
+      "passed": true,
+      "checks": [
+        {
+          "label": "D writes an annotation",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "B replies",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "D follows A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "D bookmarks the work",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "D likes the annotation",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "public profile does not expose email",
+          "ok": true,
+          "detail": "{'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'bio': 'Synthetic profile for a reader.', 'deleted': False, 'created_at': '2026-10-01T00:03:00Z'}"
+        },
+        {
+          "label": "another user's export is forbidden",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "owner export contains the personal data",
+          "ok": true,
+          "detail": "{'exported_at': '2026-12-29T14:30:34Z', 'profile': {'user_id': 9004, 'handle': 'dax', 'display_name': 'Dax Wu', 'email': 'dax@example.invalid', 'bio': 'Synthetic profile for a reader.', 'role': 'member', 'status': 'active', 'created_at': '2026-10-01T00:03:00Z'}, 'works': [], 'annotations': [{'annotation_id': 75633839, 'chapter_id': 75633839, 'paragraph_id': 'p-1', 'start_grapheme': 0, 'end_graphem"
+        },
+        {
+          "label": "non-moderator cannot take down content",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "moderator takes the work down",
+          "ok": true,
+          "detail": "{'state': 'taken_down', 'audit_seq': 1}"
+        },
+        {
+          "label": "taken-down work is hidden from readers",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "taken-down chapters are hidden from readers",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "taken-down chapter annotations are hidden",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "only the owner can appeal",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "owner files an appeal",
+          "ok": true,
+          "detail": "{'appeal_id': 101, 'status': 'open', 'audit_seq': 2}"
+        },
+        {
+          "label": "non-moderator cannot decide an appeal",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "moderator reverses the takedown",
+          "ok": true,
+          "detail": "{'appeal_id': 101, 'status': 'reversed', 'audit_seq': 3}"
+        },
+        {
+          "label": "a decided appeal cannot be decided again",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "reversed takedown restores public access",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "non-moderator cannot verify the audit chain",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "audit chain verifies",
+          "ok": true,
+          "detail": "{'ok': True, 'length': 3, 'broken_at': None}"
+        },
+        {
+          "label": "audit rows form an independently recomputable hash chain",
+          "ok": true,
+          "detail": "[(1, 'work.takedown'), (2, 'appeal.created'), (3, 'appeal.reversed')]"
+        },
+        {
+          "label": "tampering is detected at the modified row",
+          "ok": true,
+          "detail": "{'ok': False, 'length': 3, 'broken_at': 2}"
+        },
+        {
+          "label": "chain verifies again after the tamper is removed",
+          "ok": true,
+          "detail": "{'ok': True, 'length': 3, 'broken_at': None}"
+        },
+        {
+          "label": "D deletes the account",
+          "ok": true,
+          "detail": "{'status': 'deleted'}"
+        },
+        {
+          "label": "account deletion anonymizes the profile and purges notifications",
+          "ok": true,
+          "detail": "(('deleted-9004', '已注销读者', None, None, 'deleted'), 0)"
+        },
+        {
+          "label": "deleted account cannot export",
+          "ok": true,
+          "detail": "expected=410 actual=410"
+        },
+        {
+          "label": "public profile of a deleted account exposes no personal data",
+          "ok": true,
+          "detail": "{'user_id': 9004, 'handle': None, 'display_name': '已注销读者', 'bio': None, 'deleted': True, 'created_at': '2026-10-01T00:03:00Z'}"
+        },
+        {
+          "label": "deleted author's annotation is shown anonymously",
+          "ok": true,
+          "detail": "[{'id': 75633839, 'chapter_id': 75633839, 'paragraph_id': 'p-1', 'author': {'id': 9004, 'display_name': '已注销读者', 'deleted': True}, 'revision_id': 75633839, 'start_grapheme': 0, 'end_grapheme': 9, 'quote': 'moderated', 'quote_sha256': 'bb4e1aa94920a145402c04eb4fb6820b9ed4d0f7aab60932d6b2504fcb81a4d5', 'paragraph_sha256': '011e204b52c166e244e1ba0e676442b552795117e4e147129f1558a4ae4b589f', 'body': 'n"
+        },
+        {
+          "label": "account deletion is appended to the audit chain",
+          "ok": true,
+          "detail": "{'ok': True, 'length': 4, 'broken_at': None}"
+        },
+        {
+          "label": "deletion audit action recorded",
+          "ok": true,
+          "detail": "expected='account.deleted' actual='account.deleted'"
+        }
+      ],
+      "checks_total": 31,
+      "seconds": 1.14,
+      "error": ""
+    }
+  ],
+  "generated_at": "2026-12-29T14:30:34Z"
+}

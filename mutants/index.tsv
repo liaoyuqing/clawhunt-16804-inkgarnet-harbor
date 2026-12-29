@@ -1,0 +1,32 @@
+M01	G1	Scriptd.kt	duplicate chapter-number guard disabled
+M02	G1	Scriptd.kt	chapter list ordered descending
+M03	G1	Scriptd.kt	draft filter disabled in public chapter list
+M04	G2	Scriptd.kt	revoked invite still accepted
+M05	G2	Scriptd.kt	expired invite still accepted
+M06	G2	Scriptd.kt	invite token hash comparison disabled
+M07	G3	Scriptd.kt	duplicate paragraph id guard disabled
+M08	G3	Scriptd.kt	next revision number no longer increments
+M09	G4	Margind.kt	range upper bound check disabled
+M10	G4	Margind.kt	reversed range guard reduced to negative check
+M11	G4	Margind.kt	anchor indexing switched from grapheme clusters to UTF-16 units
+M12	G5	Scriptd.kt	stale marking only when the paragraph disappears
+M13	G6	Margind.kt	annotation creation progress guard disabled
+M14	G6	Margind.kt	direct annotation visibility returns true regardless of progress
+M15	G6	Hearthd.kt	notification preview redaction condition disabled
+M16	G7	Margind.kt	block check removed from annotation visibility
+M17	G7	Hearthd.kt	follow blocked guard disabled
+M18	G8	Margind.kt	blocked authors no longer pruned from the reply tree
+M19	G8	Margind.kt	tombstones rendered as visible replies
+M20	G8	Margind.kt	reply count taken from raw row count instead of the visible tree
+M21	G8	Margind.kt	hidden-parent reply guard disabled
+M22	G9	Hearthd.kt	self-follow guard disabled
+M23	G9	Margind.kt	like insert conflict handling removed
+M24	G9	Margind.kt	unlike deletes likes of every user
+M25	G10	Scriptd.kt	publish no longer requires a revision
+M26	G10	OutboxRelay.kt	notification dedupe key made non-deterministic for chapter events
+M27	G10	OutboxRelay.kt	chapter notification recipients selected by wrong join column
+M28	G11	Migration.kt	reconcile ignores per-key digest mismatches
+M29	G11	Migration.kt	cutover no longer switches the legacy store to read-only
+M30	G12	Hearthd.kt	takedown keeps the work publicly active
+M31	G12	Hearthd.kt	audit verifier no longer compares chain hashes
+M32	G12	Hearthd.kt	account deletion keeps email and bio

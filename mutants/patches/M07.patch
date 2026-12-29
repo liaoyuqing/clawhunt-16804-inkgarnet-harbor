@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -480,7 +480,7 @@
+         if (id == null) {
+             id = "p-" + generateToken().substring(0, 12)
+         }
+-        if (id in used) fail(400, "duplicate_paragraph_id", "paragraph ids must be unique within a revision")
++        if (id in used && false) fail(400, "duplicate_paragraph_id", "paragraph ids must be unique within a revision")
+         used.add(id)
+         outParas.add(obj("id" to id, "text" to text))
+     }

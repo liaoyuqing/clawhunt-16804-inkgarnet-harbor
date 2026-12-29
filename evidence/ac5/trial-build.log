@@ -1,0 +1,17 @@
+e: file:///work/src-trial/src/main/kotlin/inkgarnet/OutboxRelay.kt:66:42 Argument type mismatch: actual type is 'io.nats.client.PushSubscribeOptions!', but 'kotlin.String!' was expected.
+e: file:///work/src-trial/src/main/kotlin/inkgarnet/OutboxRelay.kt:66:47 Argument type mismatch: actual type is 'io.nats.client.MessageHandler', but 'io.nats.client.PushSubscribeOptions!' was expected.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 25s

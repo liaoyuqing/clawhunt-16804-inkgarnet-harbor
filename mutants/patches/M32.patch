@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -382,7 +382,7 @@
+         val out = db.tx { c ->
+             c.activeUser(uid)
+             val newHandle = "deleted-" + uid
+-            c.exec("update users set handle = ?, display_name = '已注销读者', email = null, bio = null, status = 'deleted' where user_id = ?", newHandle, uid)
++            c.exec("update users set handle = ?, display_name = '已注销读者', status = 'deleted' where user_id = ?", newHandle, uid)
+             c.exec("delete from notifications where user_id = ?", uid)
+             c.exec("delete from bookmarks where user_id = ?", uid)
+             c.exec("delete from follows where follower_id = ? or followee_id = ?", uid, uid)

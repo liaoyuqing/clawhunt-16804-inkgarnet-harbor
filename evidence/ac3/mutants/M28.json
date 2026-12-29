@@ -1,0 +1,78 @@
+{
+  "label": "M28",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G11",
+      "name": "backfill resume, reconcile refusal and cutover/rollback",
+      "passed": false,
+      "checks": [
+        {
+          "label": "non-moderator cannot run migration",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "limited backfill returns partial progress",
+          "ok": true,
+          "detail": "{'done': False, 'processed': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}, 'checkpoints': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}}"
+        },
+        {
+          "label": "backfill respects the batch limit and checkpoint",
+          "ok": true,
+          "detail": "{'done': False, 'processed': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}, 'checkpoints': {'users': 2, 'works': 0, 'chapters': 0, 'annotations': 0}}"
+        },
+        {
+          "label": "partial backfill leaves a resumable checkpoint",
+          "ok": true,
+          "detail": "(2, 0, 2)"
+        },
+        {
+          "label": "resumed backfill drains all entities",
+          "ok": true,
+          "detail": "{'done': True, 'processed': {'users': 4, 'works': 3, 'chapters': 5, 'annotations': 8}, 'checkpoints': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}}"
+        },
+        {
+          "label": "backfill is complete and idempotent",
+          "ok": true,
+          "detail": "({'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 5)"
+        },
+        {
+          "label": "migrated sequences allow new rows without id collisions",
+          "ok": true,
+          "detail": "9101"
+        },
+        {
+          "label": "migrated work is served by the new API",
+          "ok": true,
+          "detail": "{'work_id': 1, 'slug': 'inkgarnet-zine', 'title': 'InkGarnet Zine', 'author_id': 1, 'visibility': 'public', 'status': 'ongoing', 'takedown_state': 'active', 'created_at': '2026-08-02T09:00:00Z', 'collaborators': [{'id': 1, 'handle': 'lin', 'role': 'owner'}]}"
+        },
+        {
+          "label": "migrated chapter keeps emoji text intact",
+          "ok": true,
+          "detail": "{'chapter_id': 2, 'work_id': 1, 'number': 2, 'title': '雨夜', 'state': 'published', 'current_revision_id': 3, 'created_by': 1, 'created_at': '2026-08-03T10:05:00Z', 'published_at': '2026-08-03T10:05:00Z', 'current_revision': {'revision_id': 3, 'chapter_id': 2, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': '山城的雨落在旧书页上。🌧️她合上书，听见远处钟声。'}], 'body_sha256': 'abb858dce8987f756de59d0a1f14b76d249fd48b8cec"
+        },
+        {
+          "label": "reconcile passes on the migrated data",
+          "ok": true,
+          "detail": "{'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
+        },
+        {
+          "label": "reconcile reports every legacy annotation",
+          "ok": true,
+          "detail": "expected=8 actual=8"
+        },
+        {
+          "label": "reconcile refuses a digest mismatch",
+          "ok": false,
+          "detail": "{'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
+        }
+      ],
+      "checks_total": 12,
+      "seconds": 11.89,
+      "error": "reconcile refuses a digest mismatch: {'ok': True, 'state': 'legacy', 'counts': {'users': 6, 'works': 3, 'chapters': 5, 'annotations': 8}, 'mismatches': []}"
+    }
+  ],
+  "generated_at": "2026-12-29T13:58:26Z"
+}

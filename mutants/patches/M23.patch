@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -366,7 +366,7 @@
+             c.activeUser(uid)
+             val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
+             if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
+-            c.exec("insert into annotation_likes(annotation_id, user_id, created_at) values (?,?,now()) on conflict (annotation_id, user_id) do nothing", annotationId, uid)
++            c.exec("insert into annotation_likes(annotation_id, user_id, created_at) values (?,?,now())", annotationId, uid)
+             val count = c.one("select count(*) from annotation_likes where annotation_id = ?", annotationId) { it.getInt(1) } ?: 0
+             obj("liked" to true, "like_count" to count)
+         }

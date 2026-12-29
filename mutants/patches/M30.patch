@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -250,7 +250,7 @@
+             requireModerator(c, uid)
+             val w = rowWork(c, workId) ?: fail(404, "not_found", "work not found")
+             if (w.get("takedown_state").asText() == "taken_down") fail(409, "already_taken_down", "work is already taken down")
+-            c.exec("update works set takedown_state = 'taken_down' where work_id = ?", workId)
++            c.exec("update works set takedown_state = 'active' where work_id = ?", workId)
+             val seq = c.appendAudit(uid, "work.takedown", "work", workId.toString(), obj("reason" to (body.optText("reason") ?: "")))
+             obj("state" to "taken_down", "audit_seq" to seq)
+         }

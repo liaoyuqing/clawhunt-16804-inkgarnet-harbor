@@ -1,0 +1,33 @@
+{
+  "label": "M01",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G1",
+      "name": "chapter order and draft isolation",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner creates chapter 1",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "owner creates chapter 2",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "duplicate chapter number is rejected",
+          "ok": false,
+          "detail": "expected=409 actual=500"
+        }
+      ],
+      "checks_total": 3,
+      "seconds": 1.23,
+      "error": "duplicate chapter number is rejected: expected=409 actual=500"
+    }
+  ],
+  "generated_at": "2026-12-29T13:32:18Z"
+}

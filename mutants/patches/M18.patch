@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -62,7 +62,7 @@
+ fun pruneReplies(nodes: List<ReplyNode>, blocked: (Long) -> Boolean): List<ReplyNode> {
+     val out = ArrayList<ReplyNode>()
+     for (n in nodes) {
+-        if (blocked(n.author)) continue
++        if (false) continue
+         out.add(ReplyNode(n.id, n.parent, n.author, n.status, n.body, n.createdAt, pruneReplies(n.children, blocked).toMutableList()))
+     }
+     return out

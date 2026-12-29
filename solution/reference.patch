@@ -1,0 +1,1847 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -1,26 +1,505 @@
+ package inkgarnet
+ 
++import com.fasterxml.jackson.databind.JsonNode
++import com.fasterxml.jackson.databind.node.ArrayNode
++import com.fasterxml.jackson.databind.node.ObjectNode
++import io.ktor.http.ContentType
++import io.ktor.http.HttpStatusCode
++import io.ktor.server.application.call
++import io.ktor.server.response.respondText
+ import io.ktor.server.routing.Route
+ import io.ktor.server.routing.delete
+ import io.ktor.server.routing.get
+ import io.ktor.server.routing.post
+ import io.ktor.server.routing.put
++import java.security.SecureRandom
++import java.sql.Connection
++
++const val TS_SQL = "'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'"
++
++fun rowWork(c: Connection, workId: Long): ObjectNode? = c.one(
++    "select work_id, slug, title, author_id, visibility, status, takedown_state, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at from works where work_id = ?",
++    workId
++) { rs ->
++    obj(
++        "work_id" to rs.getLong("work_id"),
++        "slug" to rs.getString("slug"),
++        "title" to rs.getString("title"),
++        "author_id" to rs.getLong("author_id"),
++        "visibility" to rs.getString("visibility"),
++        "status" to rs.getString("status"),
++        "takedown_state" to rs.getString("takedown_state"),
++        "created_at" to rs.getString("created_at")
++    )
++}
++
++fun cRole(c: Connection, workId: Long, uid: Long): String? =
++    c.one("select role from collaborators where work_id = ? and user_id = ?", workId, uid) { it.getString(1) }
++
++fun userBrief(c: Connection, uid: Long): ObjectNode {
++    val row = c.one("select handle, display_name, status from users where user_id = ?", uid) { rs ->
++        Triple(rs.getString(1), rs.getString(2), rs.getString(3))
++    }
++    if (row == null || row.third == "deleted") return obj("id" to uid, "display_name" to "已注销读者", "deleted" to true)
++    return obj("id" to uid, "handle" to row.first, "display_name" to row.second, "deleted" to false)
++}
++
++fun blockedEither(c: Connection, a: Long?, b: Long?): Boolean {
++    if (a == null || b == null) return false
++    return c.one(
++        "select 1 from blocks where (blocker_id = ? and blocked_id = ?) or (blocker_id = ? and blocked_id = ?) limit 1",
++        a, b, b, a
++    ) { it.getInt(1) } != null
++}
++
++fun progressOf(c: Connection, uid: Long?, workId: Long): Int {
++    if (uid == null) return 0
++    return c.one("select furthest_number from read_progress where user_id = ? and work_id = ?", uid, workId) { it.getInt(1) } ?: 0
++}
++
++fun workReadableBy(c: Connection, workId: Long, uid: Long?): Boolean {
++    val w = rowWork(c, workId) ?: return false
++    if (w.get("takedown_state").asText() == "taken_down") return uid != null && c.isModerator(uid)
++    if (w.get("visibility").asText() == "private") return uid != null && cRole(c, workId, uid) != null
++    return true
++}
++
++fun requireWorkReadable(c: Connection, workId: Long, uid: Long?): ObjectNode {
++    val w = rowWork(c, workId) ?: fail(404, "not_found", "work not found")
++    if (w.get("takedown_state").asText() == "taken_down") {
++        if (uid != null && c.isModerator(uid)) return w
++        fail(404, "not_found", "work not found")
++    }
++    if (w.get("visibility").asText() == "private") {
++        if (uid == null || cRole(c, workId, uid) == null) fail(404, "not_found", "work not found")
++    }
++    return w
++}
++
++fun chapterRow(c: Connection, chapterId: Long): ObjectNode? = c.one(
++    "select chapter_id, work_id, number, title, state, current_revision_id, created_by, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(published_at at time zone 'UTC',$TS_SQL) as published_at from chapters where chapter_id = ?",
++    chapterId
++) { rs ->
++    val cur = rs.getLong("current_revision_id").let { if (rs.wasNull()) null else it }
++    obj(
++        "chapter_id" to rs.getLong("chapter_id"),
++        "work_id" to rs.getLong("work_id"),
++        "number" to rs.getInt("number"),
++        "title" to rs.getString("title"),
++        "state" to rs.getString("state"),
++        "current_revision_id" to cur,
++        "created_by" to rs.getLong("created_by"),
++        "created_at" to rs.getString("created_at"),
++        "published_at" to rs.getString("published_at")
++    )
++}
++
++fun chapterReadable(c: Connection, ch: ObjectNode, uid: Long?): Boolean {
++    val work = rowWork(c, ch.get("work_id").asLong()) ?: return false
++    if (work.get("takedown_state").asText() == "taken_down") return uid != null && c.isModerator(uid)
++    if (work.get("visibility").asText() == "private") {
++        if (uid == null || cRole(c, work.get("work_id").asLong(), uid) == null) return false
++    }
++    if (ch.get("state").asText() == "published") return true
++    if (uid == null) return false
++    return cRole(c, work.get("work_id").asLong(), uid) != null || c.isModerator(uid)
++}
++
++fun revisionRow(c: Connection, revisionId: Long): ObjectNode? = c.one(
++    "select revision_id, chapter_id, number, paragraphs::text as paragraphs, body_sha256, created_by, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at from chapter_revisions where revision_id = ?",
++    revisionId
++) { rs ->
++    obj(
++        "revision_id" to rs.getLong("revision_id"),
++        "chapter_id" to rs.getLong("chapter_id"),
++        "number" to rs.getInt("number"),
++        "paragraphs" to J.readTree(rs.getString("paragraphs")),
++        "body_sha256" to rs.getString("body_sha256"),
++        "created_by" to rs.getLong("created_by"),
++        "created_at" to rs.getString("created_at")
++    )
++}
++
++fun chapterView(c: Connection, ch: ObjectNode): ObjectNode {
++    val out = ch.deepCopy()
++    val cur = ch.get("current_revision_id")
++    if (cur != null && !cur.isNull) {
++        val rev = revisionRow(c, cur.asLong())
++        if (rev != null) out.set<JsonNode>("current_revision", rev)
++    }
++    return out
++}
++
++fun chapterRetrievable(c: Connection, workId: Long, number: Int): Boolean =
++    c.one("select 1 from chapters where work_id = ? and number = ? and state = 'published'", workId, number) { it.getInt(1) } != null
++
++fun generateToken(): String {
++    val bytes = ByteArray(24)
++    SecureRandom().nextBytes(bytes)
++    return bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
++}
+ 
+ fun Route.scriptdRoutes(cfg: Config, db: Db) {
+-    post("/api/works") { notImplemented() }
+-    get("/api/works/{workId}") { notImplemented() }
+-    post("/api/works/{workId}/invites") { notImplemented() }
+-    post("/api/invites/{inviteId}/accept") { notImplemented() }
+-    post("/api/invites/{inviteId}/revoke") { notImplemented() }
+-    post("/api/works/{workId}/chapters") { notImplemented() }
+-    get("/api/works/{workId}/chapters") { notImplemented() }
+-    get("/api/works/{workId}/chapters/{number}") { notImplemented() }
+-    get("/api/chapters/{chapterId}") { notImplemented() }
+-    put("/api/chapters/{chapterId}/revisions") { notImplemented() }
+-    get("/api/chapters/{chapterId}/revisions/{number}") { notImplemented() }
+-    post("/api/chapters/{chapterId}/publish") { notImplemented() }
+-    post("/api/chapters/{chapterId}/unpublish") { notImplemented() }
+-    put("/api/works/{workId}/progress") { notImplemented() }
+-    get("/api/works/{workId}/progress") { notImplemented() }
+-    delete("/api/chapters/{chapterId}") { notImplemented() }
+-}
++    post("/api/works") {
++        val uid = call.userId()
++        val body = call.bodyJson()
++        val out = db.tx { c -> c.activeUser(uid); createWork(c, uid, body) }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    get("/api/works/{workId}") {
++        val uid = call.userIdOrNull()
++        val workId = call.pathId("workId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val w = requireWorkReadable(c, workId, uid)
++            val view = w.deepCopy()
++            val collabs = c.rows(
++                "select u.user_id, u.handle, co.role from collaborators co join users u on u.user_id = co.user_id where co.work_id = ? order by u.user_id",
++                workId
++            ) { rs -> obj("id" to rs.getLong(1), "handle" to rs.getString(2), "role" to rs.getString(3)) }
++            view.set<JsonNode>("collaborators", arr(collabs))
++            view
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/works/{workId}/invites") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            if (rowWork(c, workId) == null) fail(404, "not_found", "work not found")
++            if (cRole(c, workId, uid) != "owner") fail(403, "forbidden", "owner only")
++            val role = body.reqText("role")
++            if (role != "editor" && role != "annotator") fail(400, "invalid_role", "role must be editor or annotator")
++            val handle = body.reqText("handle").lowercase()
++            val ttl = body.optLong("ttl_seconds") ?: 3600L
++            if (ttl <= 0) fail(400, "invalid", "ttl_seconds must be positive")
++            c.one("select user_id from users where lower(handle) = ? and status = 'active'", handle) { it.getLong(1) }
++                ?: fail(404, "invitee_not_found", "invitee handle does not exist")
++            val token = generateToken()
++            val hash = sha256Hex(token)
++            val inviteId = c.one(
++                "insert into invites(work_id, inviter_id, invitee_handle, role, token_hash, expires_at, created_at) values (?,?,?,?,?, now() + (? * interval '1 second'), now()) returning invite_id",
++                workId, uid, handle, role, hash, ttl
++            ) { it.getLong(1) }!!
++            val expires = c.one("select to_char(expires_at at time zone 'UTC',$TS_SQL) from invites where invite_id = ?", inviteId) { it.getString(1) }
++            obj("invite_id" to inviteId, "token" to token, "role" to role, "invitee_handle" to handle, "expires_at" to expires)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    post("/api/invites/{inviteId}/accept") {
++        val uid = call.userId()
++        val inviteId = call.pathId("inviteId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            val user = c.activeUser(uid)
++            val inv = c.one(
++                "select invite_id, work_id, invitee_handle, role, token_hash, revoked_at is not null as revoked, accepted_at is not null as accepted, (expires_at <= now()) as expired from invites where invite_id = ?",
++                inviteId
++            ) { rs ->
++                obj(
++                    "work_id" to rs.getLong("work_id"),
++                    "invitee_handle" to rs.getString("invitee_handle"),
++                    "role" to rs.getString("role"),
++                    "token_hash" to rs.getString("token_hash"),
++                    "revoked" to rs.getBoolean("revoked"),
++                    "accepted" to rs.getBoolean("accepted"),
++                    "expired" to rs.getBoolean("expired")
++                )
++            } ?: fail(404, "not_found", "invite not found")
++            if (inv.get("revoked").asBoolean()) fail(410, "invite_revoked", "invite was revoked")
++            if (inv.get("accepted").asBoolean()) fail(409, "invite_used", "invite was already accepted")
++            if (inv.get("expired").asBoolean()) fail(410, "invite_expired", "invite has expired")
++            if (inv.get("token_hash").asText() != sha256Hex(body.reqText("token"))) fail(403, "invalid_token", "token does not match")
++            if (inv.get("invitee_handle").asText() != user.get("handle").asText().lowercase()) fail(403, "wrong_invitee", "invite belongs to another account")
++            c.exec("update invites set accepted_at = now() where invite_id = ? and accepted_at is null", inviteId)
++            c.exec(
++                "insert into collaborators(work_id, user_id, role, added_by, created_at) values (?,?,?,?,now()) on conflict (work_id, user_id) do nothing",
++                inv.get("work_id").asLong(), uid, inv.get("role").asText(), uid
++            )
++            obj("accepted" to true, "work_id" to inv.get("work_id"), "role" to inv.get("role"))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/invites/{inviteId}/revoke") {
++        val uid = call.userId()
++        val inviteId = call.pathId("inviteId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val inv = c.one("select work_id, accepted_at is not null as accepted from invites where invite_id = ?", inviteId) { rs ->
++                Pair(rs.getLong("work_id"), rs.getBoolean("accepted"))
++            } ?: fail(404, "not_found", "invite not found")
++            if (cRole(c, inv.first, uid) != "owner") fail(403, "forbidden", "owner only")
++            if (inv.second) fail(409, "invite_used", "invite was already accepted")
++            c.exec("update invites set revoked_at = now() where invite_id = ? and revoked_at is null", inviteId)
++            obj("revoked" to true, "invite_id" to inviteId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/works/{workId}/chapters") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            if (rowWork(c, workId) == null) fail(404, "not_found", "work not found")
++            val role = cRole(c, workId, uid)
++            if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
++            val number = body.reqInt("number")
++            if (number <= 0) fail(400, "invalid", "chapter number must be positive")
++            val title = body.reqText("title")
++            val existing = c.one("select chapter_id from chapters where work_id = ? and number = ?", workId, number) { it.getLong(1) }
++            if (existing != null) fail(409, "chapter_number_taken", "chapter number already exists in this work")
++            val id = c.one(
++                "insert into chapters(work_id, number, title, state, created_by, created_at) values (?,?,?,'draft',?,now()) returning chapter_id",
++                workId, number, title, uid
++            ) { it.getLong(1) }!!
++            chapterView(c, chapterRow(c, id)!!)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    get("/api/works/{workId}/chapters") {
++        val uid = call.userIdOrNull()
++        val workId = call.pathId("workId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            requireWorkReadable(c, workId, uid)
++            val privileged = uid != null && (cRole(c, workId, uid) != null || c.isModerator(uid))
++            val list = c.rows(
++                "select chapter_id, number, title, state, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(published_at at time zone 'UTC',$TS_SQL) as published_at from chapters where work_id = ? order by number asc",
++                workId
++            ) { rs ->
++                obj(
++                    "chapter_id" to rs.getLong("chapter_id"),
++                    "number" to rs.getInt("number"),
++                    "title" to rs.getString("title"),
++                    "state" to rs.getString("state"),
++                    "created_at" to rs.getString("created_at"),
++                    "published_at" to rs.getString("published_at")
++                )
++            }.filter { privileged || it.get("state").asText() == "published" }
++            obj("work_id" to workId, "chapters" to arr(list))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/works/{workId}/chapters/{number}") {
++        val uid = call.userIdOrNull()
++        val workId = call.pathId("workId")
++        val number = call.parameters["number"]?.toIntOrNull() ?: fail(400, "invalid", "number must be an integer")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val ch = c.one("select chapter_id from chapters where work_id = ? and number = ?", workId, number) { it.getLong(1) }
++                ?: fail(404, "not_found", "chapter not found")
++            chapterById(c, ch, uid)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/chapters/{chapterId}") {
++        val uid = call.userIdOrNull()
++        val chapterId = call.pathId("chapterId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            chapterById(c, chapterId, uid)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    put("/api/chapters/{chapterId}/revisions") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            appendRevision(c, uid, chapterId, body)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    get("/api/chapters/{chapterId}/revisions/{number}") {
++        val uid = call.userIdOrNull()
++        val chapterId = call.pathId("chapterId")
++        val number = call.parameters["number"]?.toIntOrNull() ?: fail(400, "invalid", "number must be an integer")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            if (!chapterReadable(c, ch, uid)) fail(404, "not_found", "chapter not found")
++            val rev = c.one("select revision_id from chapter_revisions where chapter_id = ? and number = ?", chapterId, number) { it.getLong(1) }
++                ?: fail(404, "not_found", "revision not found")
++            revisionRow(c, rev)!!
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/chapters/{chapterId}/publish") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            val role = cRole(c, ch.get("work_id").asLong(), uid)
++            if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
++            val revId = ch.get("current_revision_id")
++            if (revId == null || revId.isNull) fail(409, "no_revision", "chapter has no revision")
++            if (ch.get("state").asText() == "published") fail(409, "already_published", "chapter is already published")
++            c.exec("update chapters set state = 'published', published_at = now() where chapter_id = ?", chapterId)
++            val revNo = c.one("select number from chapter_revisions where revision_id = ?", revId.asLong()) { it.getInt(1) } ?: 0
++            val work = rowWork(c, ch.get("work_id").asLong())!!
++            val payload = obj(
++                "work_id" to work.get("work_id"),
++                "work_title" to work.get("title"),
++                "chapter_id" to chapterId,
++                "chapter_number" to ch.get("number"),
++                "chapter_title" to ch.get("title"),
++                "author_id" to work.get("author_id"),
++                "revision_id" to revId.asLong()
++            )
++            val dedupe = "chapter.published:" + chapterId + ":" + revId.asLong()
++            c.exec(
++                "insert into outbox(aggregate_type, aggregate_key, event_type, dedupe_key, payload, created_at) values ('chapter', ?, 'chapter.published', ?, ?::jsonb, now()) on conflict (dedupe_key) do nothing",
++                "chapter:" + chapterId, dedupe, payload.toString()
++            )
++            chapterView(c, chapterRow(c, chapterId)!!)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/chapters/{chapterId}/unpublish") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            val role = cRole(c, ch.get("work_id").asLong(), uid)
++            if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
++            if (ch.get("state").asText() != "published") fail(409, "not_published", "chapter is not published")
++            c.exec("update chapters set state = 'unpublished' where chapter_id = ?", chapterId)
++            chapterView(c, chapterRow(c, chapterId)!!)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    put("/api/works/{workId}/progress") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            requireWorkReadable(c, workId, uid)
++            val n = body.reqInt("furthest_number")
++            if (n <= 0) fail(400, "invalid", "furthest_number must be positive")
++            val maxPublished = c.one("select coalesce(max(number), 0) from chapters where work_id = ? and state = 'published'", workId) { it.getInt(1) } ?: 0
++            if (n > maxPublished) fail(409, "chapter_not_published", "furthest_number exceeds the latest published chapter")
++            val cur = progressOf(c, uid, workId)
++            if (n < cur) fail(409, "progress_regression", "reading progress cannot go backwards")
++            c.exec(
++                "insert into read_progress(user_id, work_id, furthest_number, updated_at) values (?,?,?,now()) on conflict (user_id, work_id) do update set furthest_number = greatest(read_progress.furthest_number, excluded.furthest_number), updated_at = now()",
++                uid, workId, n
++            )
++            obj("work_id" to workId, "furthest_number" to maxOf(cur, n))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/works/{workId}/progress") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val out = db.withConn { c ->
++            c.activeUser(uid)
++            requireWorkReadable(c, workId, uid)
++            obj("work_id" to workId, "furthest_number" to progressOf(c, uid, workId))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/chapters/{chapterId}") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            val role = cRole(c, ch.get("work_id").asLong(), uid)
++            if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
++            if (ch.get("state").asText() == "published") fail(409, "published_chapter", "unpublish the chapter before deleting it")
++            c.exec("delete from chapter_revisions where chapter_id = ?", chapterId)
++            c.exec("delete from chapters where chapter_id = ?", chapterId)
++            obj("deleted" to true, "chapter_id" to chapterId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++}
++
++fun createWork(c: Connection, uid: Long, body: JsonNode): ObjectNode {
++    val slug = body.reqText("slug")
++    val title = body.reqText("title")
++    val visibility = body.optText("visibility") ?: "public"
++    if (visibility != "public" && visibility != "private") fail(400, "invalid", "visibility must be public or private")
++    if (c.one("select 1 from works where slug = ?", slug) { it.getInt(1) } != null) fail(409, "slug_taken", "slug already exists")
++    val status = body.optText("status") ?: "ongoing"
++    val id = c.one(
++        "insert into works(slug, title, author_id, visibility, status, takedown_state, created_at) values (?,?,?,?,?,'active',now()) returning work_id",
++        slug, title, uid, visibility, status
++    ) { it.getLong(1) }!!
++    c.exec("insert into collaborators(work_id, user_id, role, added_by, created_at) values (?,?,'owner',?,now())", id, uid, uid)
++    return rowWork(c, id)!!
++}
++
++fun chapterById(c: Connection, chapterId: Long, uid: Long?): ObjectNode {
++    val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++    if (!chapterReadable(c, ch, uid)) fail(404, "not_found", "chapter not found")
++    return chapterView(c, ch)
++}
++
++fun appendRevision(c: Connection, uid: Long, chapterId: Long, body: JsonNode): ObjectNode {
++    val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++    val workId = ch.get("work_id").asLong()
++    val role = cRole(c, workId, uid)
++    if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
++    val input = body.get("paragraphs")
++    if (input == null || !input.isArray || input.size() == 0) fail(400, "invalid", "paragraphs must be a non-empty array")
++    val prevRev = ch.get("current_revision_id")
++    val prev: ArrayNode? = if (prevRev != null && !prevRev.isNull) {
++        val p = c.one("select paragraphs::text from chapter_revisions where revision_id = ?", prevRev.asLong()) { it.getString(1) }
++        if (p == null) null else J.readTree(p) as ArrayNode
++    } else null
++    val prevSha = HashMap<String, String>()
++    prev?.forEach { node -> prevSha[node.get("id").asText()] = sha256Hex(node.get("text").asText()) }
++    val used = HashSet<String>()
++    val outParas = J.createArrayNode()
++    for (node in input) {
++        val text = node.reqText("text")
++        var id = node.optText("id")
++        if (id == null) {
++            id = "p-" + generateToken().substring(0, 12)
++        }
++        if (id in used) fail(400, "duplicate_paragraph_id", "paragraph ids must be unique within a revision")
++        used.add(id)
++        outParas.add(obj("id" to id, "text" to text))
++    }
++    c.one("select pg_advisory_xact_lock(7701, ?)", chapterId.toInt()) { it.getObject(1) }
++    val next = c.one("select coalesce(max(number), 0) + 1 from chapter_revisions where chapter_id = ?", chapterId) { it.getInt(1) }!!
++    val sha = sha256Hex(canonical(outParas))
++    val revId = c.one(
++        "insert into chapter_revisions(chapter_id, number, paragraphs, body_sha256, created_by, created_at) values (?,?,?::jsonb,?,?,now()) returning revision_id",
++        chapterId, next, outParas.toString(), sha, uid
++    ) { it.getLong(1) }!!
++    c.exec("update chapters set current_revision_id = ? where chapter_id = ?", revId, chapterId)
++    val newSha = HashMap<String, String>()
++    outParas.forEach { node -> newSha[node.get("id").asText()] = sha256Hex(node.get("text").asText()) }
++    val annotations = c.rows("select annotation_id, paragraph_id, paragraph_sha256 from annotations where chapter_id = ? and status = 'visible'", chapterId) { Triple(it.getLong(1), it.getString(2), it.getString(3)) }
++    for (a in annotations) {
++        val current = newSha[a.second]
++        if (current == null || current != a.third) {
++            c.exec("update annotations set status = 'stale' where annotation_id = ?", a.first)
++        }
++    }
++    return revisionRow(c, revId)!!
++}
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -1,20 +1,388 @@
+ package inkgarnet
+ 
++import com.fasterxml.jackson.databind.JsonNode
++import com.fasterxml.jackson.databind.node.ArrayNode
++import com.fasterxml.jackson.databind.node.JsonNodeFactory
++import com.fasterxml.jackson.databind.node.ObjectNode
++import io.ktor.http.ContentType
++import io.ktor.http.HttpStatusCode
++import io.ktor.server.application.call
++import io.ktor.server.response.respondText
+ import io.ktor.server.routing.Route
+ import io.ktor.server.routing.delete
+ import io.ktor.server.routing.get
+ import io.ktor.server.routing.post
+-import io.ktor.server.routing.put
++import java.sql.Connection
++
++class ReplyNode(
++    val id: Long,
++    val parent: Long?,
++    val author: Long,
++    val status: String,
++    val body: String,
++    val createdAt: String,
++    val children: MutableList<ReplyNode>
++)
++
++fun annotationRow(c: Connection, id: Long): ObjectNode? = c.one(
++    "select a.annotation_id, a.chapter_id, ch.work_id, ch.number as chapter_number, ch.state as chapter_state, a.paragraph_id, a.author_id, a.revision_id, a.start_grapheme, a.end_grapheme, a.paragraph_sha256, a.quote, a.quote_sha256, a.body, a.status, to_char(a.created_at at time zone 'UTC',$TS_SQL) as created_at from annotations a join chapters ch on ch.chapter_id = a.chapter_id where a.annotation_id = ?",
++    id
++) { rs ->
++    obj(
++        "annotation_id" to rs.getLong("annotation_id"),
++        "chapter_id" to rs.getLong("chapter_id"),
++        "work_id" to rs.getLong("work_id"),
++        "chapter_number" to rs.getInt("chapter_number"),
++        "chapter_state" to rs.getString("chapter_state"),
++        "paragraph_id" to rs.getString("paragraph_id"),
++        "author_id" to rs.getLong("author_id"),
++        "revision_id" to rs.getLong("revision_id"),
++        "start_grapheme" to rs.getInt("start_grapheme"),
++        "end_grapheme" to rs.getInt("end_grapheme"),
++        "paragraph_sha256" to rs.getString("paragraph_sha256"),
++        "quote" to rs.getString("quote"),
++        "quote_sha256" to rs.getString("quote_sha256"),
++        "body" to rs.getString("body"),
++        "status" to rs.getString("status"),
++        "created_at" to rs.getString("created_at")
++    )
++}
++
++fun annotationVisible(c: Connection, a: ObjectNode, viewer: Long?): Boolean {
++    if (a.get("status").asText() == "deleted") return false
++    if (a.get("chapter_state").asText() != "published") return false
++    val workId = a.get("work_id").asLong()
++    if (!workReadableBy(c, workId, viewer)) return false
++    if (viewer == null) return false
++    if (blockedEither(c, viewer, a.get("author_id").asLong())) return false
++    if (c.isModerator(viewer)) return true
++    return progressOf(c, viewer, workId) >= a.get("chapter_number").asInt()
++}
++
++fun pruneReplies(nodes: List<ReplyNode>, blocked: (Long) -> Boolean): List<ReplyNode> {
++    val out = ArrayList<ReplyNode>()
++    for (n in nodes) {
++        if (blocked(n.author)) continue
++        out.add(ReplyNode(n.id, n.parent, n.author, n.status, n.body, n.createdAt, pruneReplies(n.children, blocked).toMutableList()))
++    }
++    return out
++}
++
++fun renderReplies(c: Connection, nodes: List<ReplyNode>, count: IntArray): ArrayNode {
++    val out = JsonNodeFactory.instance.arrayNode()
++    for (n in nodes) {
++        if (n.status == "deleted" && n.children.isEmpty()) continue
++        val kids = renderReplies(c, n.children, count)
++        if (n.status == "deleted") {
++            if (kids.isEmpty()) continue
++            out.add(obj("id" to n.id, "parent_id" to n.parent, "status" to "deleted", "body" to null, "author" to null, "created_at" to n.createdAt, "children" to kids))
++        } else {
++            count[0] += 1
++            out.add(obj("id" to n.id, "parent_id" to n.parent, "status" to "visible", "body" to n.body, "author" to userBrief(c, n.author), "created_at" to n.createdAt, "children" to kids))
++        }
++    }
++    return out
++}
++
++fun replyTreeFor(c: Connection, annotationId: Long, viewer: Long?): Pair<ArrayNode, Int> {
++    val rows = c.rows(
++        "select reply_id, parent_id, author_id, status, body, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at from annotation_replies where annotation_id = ? order by reply_id asc",
++        annotationId
++    ) { rs ->
++        val parent = rs.getLong("parent_id").let { if (rs.wasNull()) null else it }
++        ReplyNode(rs.getLong("reply_id"), parent, rs.getLong("author_id"), rs.getString("status"), rs.getString("body") ?: "", rs.getString("created_at"), mutableListOf())
++    }
++    val map = HashMap<Long, ReplyNode>()
++    val roots = ArrayList<ReplyNode>()
++    for (n in rows) {
++        map[n.id] = n
++        val p = if (n.parent == null) null else map[n.parent]
++        if (p == null) roots.add(n) else p.children.add(n)
++    }
++    val blocked = { author: Long -> blockedEither(c, viewer, author) }
++    val pruned = pruneReplies(roots, blocked)
++    val count = IntArray(1)
++    val tree = renderReplies(c, pruned, count)
++    return Pair(tree, count[0])
++}
++
++fun annotationView(c: Connection, a: ObjectNode, viewer: Long?): ObjectNode {
++    val annId = a.get("annotation_id").asLong()
++    val likes = c.one("select count(*) from annotation_likes where annotation_id = ?", annId) { it.getInt(1) } ?: 0
++    val liked = viewer != null && c.one("select 1 from annotation_likes where annotation_id = ? and user_id = ?", annId, viewer) { it.getInt(1) } != null
++    val (tree, replyCount) = replyTreeFor(c, annId, viewer)
++    return obj(
++        "id" to annId,
++        "chapter_id" to a.get("chapter_id"),
++        "paragraph_id" to a.get("paragraph_id"),
++        "author" to userBrief(c, a.get("author_id").asLong()),
++        "revision_id" to a.get("revision_id"),
++        "start_grapheme" to a.get("start_grapheme"),
++        "end_grapheme" to a.get("end_grapheme"),
++        "quote" to a.get("quote"),
++        "quote_sha256" to a.get("quote_sha256"),
++        "paragraph_sha256" to a.get("paragraph_sha256"),
++        "body" to a.get("body"),
++        "status" to a.get("status"),
++        "stale" to (a.get("status").asText() == "stale"),
++        "like_count" to likes,
++        "viewer_liked" to liked,
++        "reply_count" to replyCount,
++        "replies" to tree,
++        "created_at" to a.get("created_at")
++    )
++}
++
++fun findReplyInTree(tree: ArrayNode, id: Long): ObjectNode? {
++    for (n in tree) {
++        val node = n as ObjectNode
++        if (node.get("id").asLong() == id) return node
++        val kids = node.get("children") as ArrayNode
++        val hit = findReplyInTree(kids, id)
++        if (hit != null) return hit
++    }
++    return null
++}
+ 
+ fun Route.margindRoutes(cfg: Config, db: Db) {
+-    post("/api/chapters/{chapterId}/annotations") { notImplemented() }
+-    get("/api/chapters/{chapterId}/annotations") { notImplemented() }
+-    get("/api/annotations/{annotationId}") { notImplemented() }
+-    delete("/api/annotations/{annotationId}") { notImplemented() }
+-    post("/api/annotations/{annotationId}/replies") { notImplemented() }
+-    get("/api/annotations/{annotationId}/replies") { notImplemented() }
+-    get("/api/replies/{replyId}") { notImplemented() }
+-    delete("/api/replies/{replyId}") { notImplemented() }
+-    post("/api/annotations/{annotationId}/like") { notImplemented() }
+-    delete("/api/annotations/{annotationId}/like") { notImplemented() }
+-}
++    post("/api/chapters/{chapterId}/annotations") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            if (!workReadableBy(c, ch.get("work_id").asLong(), uid)) fail(404, "not_found", "chapter not found")
++            if (ch.get("state").asText() != "published") fail(409, "chapter_not_published", "annotations require a published chapter")
++            val work = rowWork(c, ch.get("work_id").asLong())!!
++            val progress = progressOf(c, uid, work.get("work_id").asLong())
++            if (progress < ch.get("number").asInt()) fail(403, "spoiler", "update reading progress to this chapter before annotating")
++            val revId = ch.get("current_revision_id") ?: fail(409, "no_revision", "chapter has no revision")
++            if (revId.isNull) fail(409, "no_revision", "chapter has no revision")
++            val paragraphs = c.one("select paragraphs::text from chapter_revisions where revision_id = ?", revId.asLong()) { J.readTree(it.getString(1)) as ArrayNode }
++                ?: fail(409, "no_revision", "chapter has no revision")
++            val pid = body.reqText("paragraph_id")
++            val para = paragraphs.firstOrNull { it.get("id").asText() == pid } ?: fail(404, "paragraph_not_found", "paragraph does not exist in the current revision")
++            val text = para.get("text").asText()
++            val start = body.reqInt("start")
++            val end = body.reqInt("end")
++            val annBody = body.reqText("body")
++            val graphemes = Graphemes.list(text)
++            if (start < 0 || start >= end) fail(400, "invalid_range", "start must be non-negative and smaller than end")
++            if (end > graphemes.size) fail(400, "range_out_of_bounds", "range exceeds the paragraph")
++            val quote = graphemes.subList(start, end).joinToString("")
++            val paragraphSha = sha256Hex(text)
++            val quoteSha = sha256Hex(quote)
++            val id = c.one(
++                "insert into annotations(chapter_id, paragraph_id, author_id, revision_id, start_grapheme, end_grapheme, paragraph_sha256, quote, quote_sha256, body, status, created_at) values (?,?,?,?,?,?,?,?,?,?,'visible',now()) returning annotation_id",
++                chapterId, pid, uid, revId.asLong(), start, end, paragraphSha, quote, quoteSha, annBody
++            ) { it.getLong(1) }!!
++            val payload = obj(
++                "annotation_id" to id,
++                "work_id" to work.get("work_id"),
++                "work_title" to work.get("title"),
++                "work_author_id" to work.get("author_id"),
++                "chapter_id" to chapterId,
++                "chapter_number" to ch.get("number"),
++                "paragraph_id" to pid,
++                "author_id" to uid,
++                "quote" to quote,
++                "body" to annBody
++            )
++            c.exec(
++                "insert into outbox(aggregate_type, aggregate_key, event_type, dedupe_key, payload, created_at) values ('annotation', ?, 'annotation.created', ?, ?::jsonb, now()) on conflict (dedupe_key) do nothing",
++                "annotation:" + id, "annotation.created:" + id, payload.toString()
++            )
++            annotationView(c, annotationRow(c, id)!!, uid)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    get("/api/chapters/{chapterId}/annotations") {
++        val uid = call.userIdOrNull()
++        val chapterId = call.pathId("chapterId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            if (!chapterReadable(c, ch, uid)) fail(404, "not_found", "chapter not found")
++            val workId = ch.get("work_id").asLong()
++            if (!workReadableBy(c, workId, uid)) fail(404, "not_found", "chapter not found")
++            if (ch.get("state").asText() != "published") {
++                return@withConn obj("chapter_id" to chapterId, "annotations" to arr(emptyList<Any?>()), "spoiler_hidden" to false)
++            }
++            val visible = uid != null && (progressOf(c, uid, workId) >= ch.get("number").asInt() || c.isModerator(uid))
++            if (!visible) {
++                return@withConn obj("chapter_id" to chapterId, "annotations" to arr(emptyList<Any?>()), "spoiler_hidden" to true)
++            }
++            val annotations = c.rows("select annotation_id from annotations where chapter_id = ? and status <> 'deleted' order by annotation_id asc", chapterId) { it.getLong(1) }
++                .mapNotNull { annotationRow(c, it) }
++                .filter { annotationVisible(c, it, uid) }
++                .map { annotationView(c, it, uid) }
++            obj("chapter_id" to chapterId, "annotations" to arr(annotations), "spoiler_hidden" to false)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/annotations/{annotationId}") {
++        val uid = call.userIdOrNull()
++        val annotationId = call.pathId("annotationId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            if (a.get("status").asText() == "deleted") fail(404, "not_found", "annotation not found")
++            if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
++            annotationView(c, a, uid)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/annotations/{annotationId}") {
++        val uid = call.userId()
++        val annotationId = call.pathId("annotationId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            if (a.get("status").asText() == "deleted") fail(404, "not_found", "annotation not found")
++            if (a.get("author_id").asLong() != uid && !c.isModerator(uid)) fail(403, "forbidden", "author or moderator required")
++            c.exec("update annotations set status = 'deleted', body = '' where annotation_id = ?", annotationId)
++            obj("deleted" to true, "annotation_id" to annotationId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/annotations/{annotationId}/replies") {
++        val uid = call.userId()
++        val annotationId = call.pathId("annotationId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            if (a.get("status").asText() == "deleted") fail(404, "not_found", "annotation not found")
++            if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
++            val replyBody = body.reqText("body")
++            val parentId = body.optLong("parent_id")
++            var parentAuthor = a.get("author_id").asLong()
++            if (parentId != null) {
++                val p = c.one("select annotation_id, author_id, status from annotation_replies where reply_id = ?", parentId) { rs ->
++                    Triple(rs.getLong("annotation_id"), rs.getLong("author_id"), rs.getString("status"))
++                } ?: fail(404, "parent_not_found", "parent reply not found")
++                if (p.first != annotationId) fail(400, "parent_mismatch", "parent reply belongs to another annotation")
++                if (p.third == "deleted") fail(409, "parent_deleted", "cannot reply under a tombstone")
++                if (blockedEither(c, uid, p.second)) fail(403, "blocked", "reply is blocked")
++                val (visibleTree, _) = replyTreeFor(c, annotationId, uid)
++                if (findReplyInTree(visibleTree, parentId) == null) fail(403, "not_visible", "parent reply is not visible to this reader")
++                parentAuthor = p.second
++            }
++            val id = c.one(
++                "insert into annotation_replies(annotation_id, parent_id, author_id, body, status, created_at) values (?,?,?,?,'visible',now()) returning reply_id",
++                annotationId, parentId, uid, replyBody
++            ) { it.getLong(1) }!!
++            val work = rowWork(c, a.get("work_id").asLong())!!
++            val payload = obj(
++                "reply_id" to id,
++                "annotation_id" to annotationId,
++                "work_id" to work.get("work_id"),
++                "work_title" to work.get("title"),
++                "chapter_id" to a.get("chapter_id"),
++                "chapter_number" to a.get("chapter_number"),
++                "parent_id" to parentId,
++                "parent_author_id" to parentAuthor,
++                "author_id" to uid,
++                "body" to replyBody
++            )
++            c.exec(
++                "insert into outbox(aggregate_type, aggregate_key, event_type, dedupe_key, payload, created_at) values ('reply', ?, 'reply.created', ?, ?::jsonb, now()) on conflict (dedupe_key) do nothing",
++                "reply:" + id, "reply.created:" + id, payload.toString()
++            )
++            obj(
++                "id" to id,
++                "annotation_id" to annotationId,
++                "parent_id" to parentId,
++                "status" to "visible",
++                "body" to replyBody,
++                "author" to userBrief(c, uid),
++                "created_at" to c.one("select to_char(created_at at time zone 'UTC',$TS_SQL) from annotation_replies where reply_id = ?", id) { it.getString(1) }
++            )
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    get("/api/annotations/{annotationId}/replies") {
++        val uid = call.userIdOrNull()
++        val annotationId = call.pathId("annotationId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            if (a.get("status").asText() == "deleted") fail(404, "not_found", "annotation not found")
++            if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
++            val (tree, count) = replyTreeFor(c, annotationId, uid)
++            obj("annotation_id" to annotationId, "reply_count" to count, "replies" to tree)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/replies/{replyId}") {
++        val uid = call.userIdOrNull()
++        val replyId = call.pathId("replyId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val r = c.one("select annotation_id from annotation_replies where reply_id = ?", replyId) { it.getLong(1) } ?: fail(404, "not_found", "reply not found")
++            val a = annotationRow(c, r) ?: fail(404, "not_found", "annotation not found")
++            if (a.get("status").asText() == "deleted") fail(404, "not_found", "annotation not found")
++            if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
++            val (tree, _) = replyTreeFor(c, r, uid)
++            findReplyInTree(tree, replyId) ?: fail(404, "not_found", "reply not found")
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/replies/{replyId}") {
++        val uid = call.userId()
++        val replyId = call.pathId("replyId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val r = c.one("select author_id, status from annotation_replies where reply_id = ?", replyId) { rs -> Pair(rs.getLong("author_id"), rs.getString("status")) }
++                ?: fail(404, "not_found", "reply not found")
++            if (r.first != uid && !c.isModerator(uid)) fail(403, "forbidden", "author or moderator required")
++            if (r.second == "deleted") {
++                return@tx obj("deleted" to true, "tombstone" to true)
++            }
++            val children = c.one("select count(*) from annotation_replies where parent_id = ?", replyId) { it.getInt(1) } ?: 0
++            if (children > 0) {
++                c.exec("update annotation_replies set status = 'deleted', body = '' where reply_id = ?", replyId)
++                obj("deleted" to true, "tombstone" to true)
++            } else {
++                c.exec("delete from annotation_replies where reply_id = ?", replyId)
++                obj("deleted" to true, "tombstone" to false)
++            }
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/annotations/{annotationId}/like") {
++        val uid = call.userId()
++        val annotationId = call.pathId("annotationId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            if (!annotationVisible(c, a, uid)) fail(403, "not_visible", "annotation is not visible to this reader")
++            c.exec("insert into annotation_likes(annotation_id, user_id, created_at) values (?,?,now()) on conflict (annotation_id, user_id) do nothing", annotationId, uid)
++            val count = c.one("select count(*) from annotation_likes where annotation_id = ?", annotationId) { it.getInt(1) } ?: 0
++            obj("liked" to true, "like_count" to count)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/annotations/{annotationId}/like") {
++        val uid = call.userId()
++        val annotationId = call.pathId("annotationId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val a = annotationRow(c, annotationId) ?: fail(404, "not_found", "annotation not found")
++            c.exec("delete from annotation_likes where annotation_id = ? and user_id = ?", annotationId, uid)
++            val count = c.one("select count(*) from annotation_likes where annotation_id = ?", annotationId) { it.getInt(1) } ?: 0
++            obj("liked" to false, "like_count" to count)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++}
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -1,30 +1,443 @@
+ package inkgarnet
+ 
++import com.fasterxml.jackson.databind.JsonNode
++import com.fasterxml.jackson.databind.node.ArrayNode
++import com.fasterxml.jackson.databind.node.ObjectNode
++import io.ktor.http.ContentType
++import io.ktor.http.HttpStatusCode
++import io.ktor.server.application.call
++import io.ktor.server.response.respondText
+ import io.ktor.server.routing.Route
+ import io.ktor.server.routing.delete
+ import io.ktor.server.routing.get
+ import io.ktor.server.routing.post
+-import io.ktor.server.routing.put
++import java.sql.Connection
++
++fun notificationRow(c: Connection, id: Long): ObjectNode? = c.one(
++    "select notification_id, user_id, kind, payload::text as payload, dedupe_key, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(read_at at time zone 'UTC',$TS_SQL) as read_at from notifications where notification_id = ?",
++    id
++) { rs ->
++    obj(
++        "notification_id" to rs.getLong("notification_id"),
++        "user_id" to rs.getLong("user_id"),
++        "kind" to rs.getString("kind"),
++        "payload" to rs.getString("payload"),
++        "dedupe_key" to rs.getString("dedupe_key"),
++        "created_at" to rs.getString("created_at"),
++        "read_at" to rs.getString("read_at")
++    )
++}
++
++fun notificationView(c: Connection, row: ObjectNode, uid: Long): ObjectNode {
++    val kind = row.get("kind").asText()
++    val payload = J.readTree(row.get("payload").asText())
++    var hidden = false
++    if (kind == "annotation.created" || kind == "reply.created") {
++        val workId = payload.get("work_id")?.asLong() ?: 0L
++        val chapterNumber = payload.get("chapter_number")?.asInt() ?: 0
++        if (progressOf(c, uid, workId) < chapterNumber) {
++            hidden = true
++            val redacted = obj(
++                "work_id" to workId,
++                "work_title" to payload.get("work_title")?.asText(),
++                "chapter_id" to payload.get("chapter_id"),
++                "chapter_number" to chapterNumber,
++                "preview_hidden" to true
++            )
++            return obj(
++                "id" to row.get("notification_id"),
++                "kind" to kind,
++                "payload" to redacted,
++                "preview_hidden" to true,
++                "read_at" to row.get("read_at"),
++                "created_at" to row.get("created_at")
++            )
++        }
++    }
++    return obj(
++        "id" to row.get("notification_id"),
++        "kind" to kind,
++        "payload" to payload,
++        "preview_hidden" to hidden,
++        "read_at" to row.get("read_at"),
++        "created_at" to row.get("created_at")
++    )
++}
++
++fun requireModerator(c: Connection, uid: Long) {
++    c.activeUser(uid)
++    if (!c.isModerator(uid)) fail(403, "forbidden", "moderator only")
++}
+ 
+ fun Route.hearthdRoutes(cfg: Config, db: Db) {
+-    post("/api/users/{targetId}/follow") { notImplemented() }
+-    delete("/api/users/{targetId}/follow") { notImplemented() }
+-    get("/api/users/{userId}/stats") { notImplemented() }
+-    get("/api/users/{userId}") { notImplemented() }
+-    post("/api/works/{workId}/bookmark") { notImplemented() }
+-    delete("/api/works/{workId}/bookmark") { notImplemented() }
+-    get("/api/users/me/bookmarks") { notImplemented() }
+-    post("/api/users/{targetId}/block") { notImplemented() }
+-    delete("/api/users/{targetId}/block") { notImplemented() }
+-    get("/api/notifications") { notImplemented() }
+-    get("/api/notifications/{notificationId}") { notImplemented() }
+-    post("/api/notifications/{notificationId}/read") { notImplemented() }
+-    post("/api/moderation/works/{workId}/takedown") { notImplemented() }
+-    post("/api/moderation/chapters/{chapterId}/takedown") { notImplemented() }
+-    post("/api/appeals") { notImplemented() }
+-    post("/api/appeals/{appealId}/decide") { notImplemented() }
+-    get("/api/audit/verify") { notImplemented() }
+-    get("/api/users/me/export") { notImplemented() }
+-    get("/api/users/{userId}/export") { notImplemented() }
+-    delete("/api/users/me") { notImplemented() }
++    post("/api/users/{targetId}/follow") {
++        val uid = call.userId()
++        val targetId = call.pathId("targetId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            if (uid == targetId) fail(400, "self_follow", "cannot follow yourself")
++            val status = c.one("select status from users where user_id = ?", targetId) { it.getString(1) } ?: fail(404, "not_found", "user not found")
++            if (status != "active") fail(404, "not_found", "user not found")
++            if (blockedEither(c, uid, targetId)) fail(403, "blocked", "follow is blocked")
++            c.exec("insert into follows(follower_id, followee_id, created_at) values (?,?,now()) on conflict (follower_id, followee_id) do nothing", uid, targetId)
++            obj("following" to true, "followee_id" to targetId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/users/{targetId}/follow") {
++        val uid = call.userId()
++        val targetId = call.pathId("targetId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            c.exec("delete from follows where follower_id = ? and followee_id = ?", uid, targetId)
++            obj("following" to false, "followee_id" to targetId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/users/{userId}/stats") {
++        val uid = call.userIdOrNull()
++        val userId = call.pathId("userId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            c.one("select status from users where user_id = ?", userId) { it.getString(1) } ?: fail(404, "not_found", "user not found")
++            val followers = c.one("select count(*) from follows where followee_id = ?", userId) { it.getInt(1) } ?: 0
++            val following = c.one("select count(*) from follows where follower_id = ?", userId) { it.getInt(1) } ?: 0
++            obj("user_id" to userId, "followers" to followers, "following" to following)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/users/{userId}") {
++        val uid = call.userIdOrNull()
++        val userId = call.pathId("userId")
++        val out = db.withConn { c ->
++            if (uid != null) c.activeUser(uid)
++            val row = c.one(
++                "select user_id, handle, display_name, bio, status, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at from users where user_id = ?",
++                userId
++            ) { rs ->
++                obj(
++                    "user_id" to rs.getLong("user_id"),
++                    "handle" to rs.getString("handle"),
++                    "display_name" to rs.getString("display_name"),
++                    "bio" to rs.getString("bio"),
++                    "status" to rs.getString("status"),
++                    "created_at" to rs.getString("created_at")
++                )
++            } ?: fail(404, "not_found", "user not found")
++            if (row.get("status").asText() == "deleted") {
++                return@withConn obj("user_id" to userId, "handle" to null, "display_name" to "已注销读者", "bio" to null, "deleted" to true, "created_at" to row.get("created_at"))
++            }
++            obj("user_id" to userId, "handle" to row.get("handle"), "display_name" to row.get("display_name"), "bio" to row.get("bio"), "deleted" to false, "created_at" to row.get("created_at"))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/works/{workId}/bookmark") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            requireWorkReadable(c, workId, uid)
++            c.exec("insert into bookmarks(user_id, work_id, created_at) values (?,?,now()) on conflict (user_id, work_id) do nothing", uid, workId)
++            obj("bookmarked" to true, "work_id" to workId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/works/{workId}/bookmark") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            c.exec("delete from bookmarks where user_id = ? and work_id = ?", uid, workId)
++            obj("bookmarked" to false, "work_id" to workId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/users/me/bookmarks") {
++        val uid = call.userId()
++        val out = db.withConn { c ->
++            c.activeUser(uid)
++            val works = c.rows("select work_id from bookmarks where user_id = ? order by work_id asc", uid) { it.getLong(1) }
++                .filter { workReadableBy(c, it, uid) }
++                .mapNotNull { rowWork(c, it) }
++            obj("bookmarks" to arr(works))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/users/{targetId}/block") {
++        val uid = call.userId()
++        val targetId = call.pathId("targetId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            if (uid == targetId) fail(400, "invalid", "cannot block yourself")
++            c.one("select status from users where user_id = ?", targetId) { it.getString(1) } ?: fail(404, "not_found", "user not found")
++            c.exec("insert into blocks(blocker_id, blocked_id, created_at) values (?,?,now()) on conflict (blocker_id, blocked_id) do nothing", uid, targetId)
++            c.exec("delete from follows where (follower_id = ? and followee_id = ?) or (follower_id = ? and followee_id = ?)", uid, targetId, targetId, uid)
++            obj("blocked" to true, "user_id" to targetId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/users/{targetId}/block") {
++        val uid = call.userId()
++        val targetId = call.pathId("targetId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            c.exec("delete from blocks where blocker_id = ? and blocked_id = ?", uid, targetId)
++            obj("blocked" to false, "user_id" to targetId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/notifications") {
++        val uid = call.userId()
++        val out = db.withConn { c ->
++            c.activeUser(uid)
++            val rows = c.rows(
++                "select notification_id, user_id, kind, payload::text as payload, dedupe_key, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at, to_char(read_at at time zone 'UTC',$TS_SQL) as read_at from notifications where user_id = ? order by notification_id desc limit 100",
++                uid
++            ) { rs ->
++                obj(
++                    "notification_id" to rs.getLong("notification_id"),
++                    "user_id" to rs.getLong("user_id"),
++                    "kind" to rs.getString("kind"),
++                    "payload" to rs.getString("payload"),
++                    "dedupe_key" to rs.getString("dedupe_key"),
++                    "created_at" to rs.getString("created_at"),
++                    "read_at" to rs.getString("read_at")
++                )
++            }
++            obj("notifications" to arr(rows.map { notificationView(c, it, uid) }))
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/notifications/{notificationId}") {
++        val uid = call.userId()
++        val notificationId = call.pathId("notificationId")
++        val out = db.withConn { c ->
++            c.activeUser(uid)
++            val row = notificationRow(c, notificationId) ?: fail(404, "not_found", "notification not found")
++            if (row.get("user_id").asLong() != uid) fail(404, "not_found", "notification not found")
++            notificationView(c, row, uid)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/notifications/{notificationId}/read") {
++        val uid = call.userId()
++        val notificationId = call.pathId("notificationId")
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val n = c.exec("update notifications set read_at = coalesce(read_at, now()) where notification_id = ? and user_id = ?", notificationId, uid)
++            if (n == 0) fail(404, "not_found", "notification not found")
++            obj("read" to true, "notification_id" to notificationId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/moderation/works/{workId}/takedown") {
++        val uid = call.userId()
++        val workId = call.pathId("workId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            requireModerator(c, uid)
++            val w = rowWork(c, workId) ?: fail(404, "not_found", "work not found")
++            if (w.get("takedown_state").asText() == "taken_down") fail(409, "already_taken_down", "work is already taken down")
++            c.exec("update works set takedown_state = 'taken_down' where work_id = ?", workId)
++            val seq = c.appendAudit(uid, "work.takedown", "work", workId.toString(), obj("reason" to (body.optText("reason") ?: "")))
++            obj("state" to "taken_down", "audit_seq" to seq)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/moderation/chapters/{chapterId}/takedown") {
++        val uid = call.userId()
++        val chapterId = call.pathId("chapterId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            requireModerator(c, uid)
++            val ch = chapterRow(c, chapterId) ?: fail(404, "not_found", "chapter not found")
++            if (ch.get("state").asText() == "taken_down") fail(409, "already_taken_down", "chapter is already taken down")
++            c.exec("update chapters set state = 'taken_down' where chapter_id = ?", chapterId)
++            val seq = c.appendAudit(uid, "chapter.takedown", "chapter", chapterId.toString(), obj("reason" to (body.optText("reason") ?: "")))
++            obj("state" to "taken_down", "audit_seq" to seq)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    post("/api/appeals") {
++        val uid = call.userId()
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val targetType = body.reqText("target_type")
++            if (targetType != "work" && targetType != "chapter") fail(400, "invalid", "target_type must be work or chapter")
++            val targetId = body.optLong("target_id") ?: fail(400, "invalid", "target_id is required")
++            val reason = body.reqText("reason")
++            val workId = if (targetType == "work") targetId else {
++                val ch = chapterRow(c, targetId) ?: fail(404, "not_found", "chapter not found")
++                ch.get("work_id").asLong()
++            }
++            val work = rowWork(c, workId) ?: fail(404, "not_found", "work not found")
++            if (work.get("author_id").asLong() != uid && cRole(c, workId, uid) != "owner") fail(403, "forbidden", "only the work owner can appeal")
++            val appealId = c.one(
++                "insert into appeals(target_type, target_id, appellant_id, reason, status, created_at) values (?,?,?,?,'open',now()) returning appeal_id",
++                targetType, targetId, uid, reason
++            ) { it.getLong(1) }!!
++            val seq = c.appendAudit(uid, "appeal.created", targetType, targetId.toString(), obj("appeal_id" to appealId, "reason" to reason))
++            obj("appeal_id" to appealId, "status" to "open", "audit_seq" to seq)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json, HttpStatusCode.Created)
++    }
++
++    post("/api/appeals/{appealId}/decide") {
++        val uid = call.userId()
++        val appealId = call.pathId("appealId")
++        val body = call.bodyJson()
++        val out = db.tx { c ->
++            requireModerator(c, uid)
++            val outcome = body.reqText("outcome")
++            if (outcome != "upheld" && outcome != "reversed") fail(400, "invalid", "outcome must be upheld or reversed")
++            val a = c.one("select target_type, target_id, status from appeals where appeal_id = ?", appealId) { rs ->
++                Triple(rs.getString("target_type"), rs.getLong("target_id"), rs.getString("status"))
++            } ?: fail(404, "not_found", "appeal not found")
++            if (a.third != "open") fail(409, "already_decided", "appeal was already decided")
++            if (outcome == "reversed") {
++                if (a.first == "work") c.exec("update works set takedown_state = 'active' where work_id = ?", a.second)
++                else c.exec("update chapters set state = 'published' where chapter_id = ?", a.second)
++            }
++            c.exec("update appeals set status = ?, decided_by = ?, decided_at = now() where appeal_id = ?", outcome, uid, appealId)
++            val seq = c.appendAudit(uid, "appeal." + outcome, a.first, a.second.toString(), obj("appeal_id" to appealId, "outcome" to outcome))
++            obj("appeal_id" to appealId, "status" to outcome, "audit_seq" to seq)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/audit/verify") {
++        val uid = call.userId()
++        val out = db.withConn { c ->
++            requireModerator(c, uid)
++            val rows = c.rows(
++                "select seq, actor_id, action, target_type, target_id, payload::text as payload, prev_hash, hash from audit_log order by seq asc"
++            ) { rs ->
++                val actor = rs.getLong("actor_id").let { if (rs.wasNull()) null else it }
++                obj(
++                    "seq" to rs.getLong("seq"),
++                    "actor_id" to actor,
++                    "action" to rs.getString("action"),
++                    "target_type" to rs.getString("target_type"),
++                    "target_id" to rs.getString("target_id"),
++                    "payload" to rs.getString("payload"),
++                    "prev_hash" to rs.getString("prev_hash"),
++                    "hash" to rs.getString("hash")
++                )
++            }
++            var prev = "0".repeat(64)
++            var ok = true
++            var brokenAt: Long? = null
++            for (r in rows) {
++                val seq = r.get("seq").asLong()
++                val actor = if (r.get("actor_id").isNull) "0" else r.get("actor_id").asLong().toString()
++                val compact = canonical(J.readTree(r.get("payload").asText()))
++                val material = prev + "|" + seq + "|" + actor + "|" + r.get("action").asText() + "|" + r.get("target_type").asText() + "|" + r.get("target_id").asText() + "|" + compact
++                val expected = sha256Hex(material)
++                if (r.get("prev_hash").asText() != prev || r.get("hash").asText() != expected) {
++                    ok = false
++                    brokenAt = seq
++                    break
++                }
++                prev = r.get("hash").asText()
++            }
++            obj("ok" to ok, "length" to rows.size, "broken_at" to brokenAt)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/users/me/export") {
++        val uid = call.userId()
++        val out = db.withConn { c -> exportUser(c, uid, uid) }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    get("/api/users/{userId}/export") {
++        val uid = call.userId()
++        val targetId = call.pathId("userId")
++        val out = db.withConn { c ->
++            c.activeUser(uid)
++            if (targetId != uid) fail(403, "forbidden", "only the account owner can export this profile")
++            exportUser(c, uid, targetId)
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
++
++    delete("/api/users/me") {
++        val uid = call.userId()
++        val out = db.tx { c ->
++            c.activeUser(uid)
++            val newHandle = "deleted-" + uid
++            c.exec("update users set handle = ?, display_name = '已注销读者', email = null, bio = null, status = 'deleted' where user_id = ?", newHandle, uid)
++            c.exec("delete from notifications where user_id = ?", uid)
++            c.exec("delete from bookmarks where user_id = ?", uid)
++            c.exec("delete from follows where follower_id = ? or followee_id = ?", uid, uid)
++            c.exec("delete from annotation_likes where user_id = ?", uid)
++            c.exec("delete from read_progress where user_id = ?", uid)
++            c.appendAudit(uid, "account.deleted", "user", uid.toString(), obj())
++            obj("status" to "deleted")
++        }
++        call.respondText(out.toString(), ContentType.Application.Json)
++    }
+ }
++
++fun exportUser(c: Connection, uid: Long, targetId: Long): ObjectNode {
++    val u = c.one(
++        "select user_id, handle, display_name, email, bio, role, status, to_char(created_at at time zone 'UTC',$TS_SQL) as created_at from users where user_id = ?",
++        targetId
++    ) { rs ->
++        obj(
++            "user_id" to rs.getLong("user_id"),
++            "handle" to rs.getString("handle"),
++            "display_name" to rs.getString("display_name"),
++            "email" to rs.getString("email"),
++            "bio" to rs.getString("bio"),
++            "role" to rs.getString("role"),
++            "status" to rs.getString("status"),
++            "created_at" to rs.getString("created_at")
++        )
++    } ?: fail(404, "not_found", "user not found")
++    if (u.get("status").asText() == "deleted") fail(410, "account_deleted", "account was deleted")
++    val works = c.rows("select work_id, slug, title, visibility from works where author_id = ? order by work_id asc", targetId) { rs ->
++        obj("work_id" to rs.getLong(1), "slug" to rs.getString(2), "title" to rs.getString(3), "visibility" to rs.getString(4))
++    }
++    val annotations = c.rows("select annotation_id, chapter_id, paragraph_id, start_grapheme, end_grapheme, quote, body, status from annotations where author_id = ? order by annotation_id asc", targetId) { rs ->
++        obj(
++            "annotation_id" to rs.getLong(1), "chapter_id" to rs.getLong(2), "paragraph_id" to rs.getString(3),
++            "start_grapheme" to rs.getInt(4), "end_grapheme" to rs.getInt(5), "quote" to rs.getString(6),
++            "body" to rs.getString(7), "status" to rs.getString(8)
++        )
++    }
++    val replies = c.rows("select reply_id, annotation_id, parent_id, body, status from annotation_replies where author_id = ? order by reply_id asc", targetId) { rs ->
++        val parent = rs.getLong(3).let { if (rs.wasNull()) null else it }
++        obj("reply_id" to rs.getLong(1), "annotation_id" to rs.getLong(2), "parent_id" to parent, "body" to rs.getString(4), "status" to rs.getString(5))
++    }
++    val bookmarks = c.rows("select work_id from bookmarks where user_id = ? order by work_id asc", targetId) { it.getLong(1) }
++    val follows = c.rows("select followee_id from follows where follower_id = ? order by followee_id asc", targetId) { it.getLong(1) }
++    val likes = c.rows("select annotation_id from annotation_likes where user_id = ? order by annotation_id asc", targetId) { it.getLong(1) }
++    val exportedAt = c.one("select to_char(now() at time zone 'UTC',$TS_SQL)") { it.getString(1) }
++    return obj(
++        "exported_at" to exportedAt,
++        "profile" to u,
++        "works" to arr(works),
++        "annotations" to arr(annotations),
++        "replies" to arr(replies),
++        "bookmarks" to arr(bookmarks),
++        "follows" to arr(follows),
++        "likes" to arr(likes)
++    )
++}
+--- a/environment/app/src/main/kotlin/inkgarnet/Migration.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Migration.kt
+@@ -1,8 +1,276 @@
+ package inkgarnet
+ 
+ import com.fasterxml.jackson.databind.JsonNode
++import com.fasterxml.jackson.databind.node.ArrayNode
++import com.fasterxml.jackson.databind.node.ObjectNode
++import java.sql.Connection
+ 
+ object Migration {
+-    fun run(cfg: Config, db: Db, command: String, args: JsonNode): Pair<Int, String> =
+-        Pair(501, "{\"error\":{\"code\":\"not_implemented\",\"message\":\"migration is not implemented in the starter skeleton\"}}")
++    fun run(cfg: Config, db: Db, command: String, args: JsonNode): Pair<Int, String> = try {
++        when (command) {
++            "backfill" -> backfill(cfg, db, args)
++            "reconcile" -> reconcile(cfg, db)
++            "cutover" -> cutover(cfg, db)
++            "rollback" -> rollback(cfg, db)
++            "status" -> status(db)
++            else -> Pair(1, errorJson("unknown_command", "unknown migration command: " + command))
++        }
++    } catch (e: ApiException) {
++        Pair(2, errorJson(e.code, e.message ?: "migration refused"))
++    } catch (e: Exception) {
++        Pair(1, errorJson("migration_failed", e.message ?: "migration failed"))
++    }
++
++    private fun errorJson(code: String, message: String): String =
++        obj("error" to obj("code" to code, "message" to message)).toString()
++
++    private fun cp(c: Connection, name: String): Long =
++        c.one("select last_id from migration_checkpoint where name = ?", name) { it.getLong(1) } ?: 0L
++
++    private fun setCp(c: Connection, name: String, lastId: Long) {
++        c.exec("insert into migration_checkpoint(name, last_id, updated_at) values (?,?,now()) on conflict (name) do update set last_id = excluded.last_id, updated_at = now()", name, lastId)
++    }
++
++    private fun remaining(m: Connection, table: String, after: Long): Int =
++        m.one("select count(*) from " + table + " where id > ?", after) { it.getInt(1) } ?: 0
++
++    private fun backfill(cfg: Config, db: Db, args: JsonNode): Pair<Int, String> {
++        val maxRows = ((args.optLong("max_rows") ?: 100000L).coerceAtLeast(1L)).toInt()
++        db.maria().use { m ->
++            return db.tx { c ->
++                val state = c.one("select state from migration_control where id = 1") { it.getString(1) } ?: "legacy"
++                if (state == "cutover" || state == "rolled_back") fail(409, "invalid_state", "backfill is not allowed in state " + state)
++                val processed = J.createObjectNode()
++                val timeFmt = "date_format(created_at, '%Y-%m-%dT%H:%i:%sZ')"
++
++                val userRows = m.rows(
++                    "select id, handle, display_name, email, bio, " + timeFmt + " as created_at from legacy_users where id > ? order by id asc limit ?",
++                    cp(c, "users"), maxRows
++                ) { rs ->
++                    obj(
++                        "id" to rs.getLong(1), "handle" to rs.getString(2), "display_name" to rs.getString(3),
++                        "email" to rs.getString(4), "bio" to rs.getString(5), "created_at" to rs.getString(6)
++                    )
++                }
++                for (r in userRows) {
++                    c.exec(
++                        "insert into users(user_id, handle, display_name, email, bio, role, status, created_at) values (?,?,?,?,?,'member','active',?::timestamptz) on conflict (user_id) do nothing",
++                        r.get("id").asLong(), r.get("handle").asText(), r.get("display_name").asText(), r.get("email").asText(), r.get("bio").asText(), r.get("created_at").asText()
++                    )
++                }
++                if (userRows.isNotEmpty()) setCp(c, "users", userRows.last().get("id").asLong())
++                processed.put("users", userRows.size)
++                val usersDone = remaining(m, "legacy_users", cp(c, "users")) == 0
++
++                var workRows: List<ObjectNode> = emptyList()
++                if (usersDone) {
++                    workRows = m.rows(
++                        "select id, slug, title, author_id, visibility, status, " + timeFmt + " as created_at from legacy_works where id > ? order by id asc limit ?",
++                        cp(c, "works"), maxRows
++                    ) { rs ->
++                        obj(
++                            "id" to rs.getLong(1), "slug" to rs.getString(2), "title" to rs.getString(3), "author_id" to rs.getLong(4),
++                            "visibility" to rs.getString(5), "status" to rs.getString(6), "created_at" to rs.getString(7)
++                        )
++                    }
++                    for (r in workRows) {
++                        val workId = r.get("id").asLong()
++                        val author = r.get("author_id").asLong()
++                        c.exec(
++                            "insert into works(work_id, slug, title, author_id, visibility, status, takedown_state, created_at) values (?,?,?,?,?,?,'active',?::timestamptz) on conflict (work_id) do nothing",
++                            workId, r.get("slug").asText(), r.get("title").asText(), author, r.get("visibility").asText(), r.get("status").asText(), r.get("created_at").asText()
++                        )
++                        c.exec("insert into collaborators(work_id, user_id, role, added_by, created_at) values (?,?,'owner',?,?::timestamptz) on conflict (work_id, user_id) do nothing", workId, author, author, r.get("created_at").asText())
++                    }
++                    if (workRows.isNotEmpty()) setCp(c, "works", workRows.last().get("id").asLong())
++                }
++                processed.put("works", workRows.size)
++                val worksDone = remaining(m, "legacy_works", cp(c, "works")) == 0
++
++                var chapterRows: List<ObjectNode> = emptyList()
++                if (usersDone && worksDone) {
++                    chapterRows = m.rows(
++                        "select id, work_id, number, title, body, " + timeFmt + " as created_at from legacy_chapters where id > ? order by id asc limit ?",
++                        cp(c, "chapters"), maxRows
++                    ) { rs ->
++                        obj(
++                            "id" to rs.getLong(1), "work_id" to rs.getLong(2), "number" to rs.getInt(3), "title" to rs.getString(4),
++                            "body" to rs.getString(5), "created_at" to rs.getString(6)
++                        )
++                    }
++                    for (r in chapterRows) {
++                        val chapterId = r.get("id").asLong()
++                        val workId = r.get("work_id").asLong()
++                        val author = c.one("select author_id from works where work_id = ?", workId) { it.getLong(1) }
++                            ?: fail(409, "work_missing", "legacy chapter references an unmigrated work")
++                        if (c.one("select 1 from chapters where chapter_id = ?", chapterId) { it.getInt(1) } == null) {
++                            val paragraphs = J.createArrayNode().add(obj("id" to "p-1", "text" to r.get("body").asText()))
++                            val sha = sha256Hex(canonical(paragraphs))
++                            c.exec(
++                                "insert into chapters(chapter_id, work_id, number, title, state, current_revision_id, created_by, created_at, published_at) values (?,?,?,?,'published',NULL,?,?::timestamptz,?::timestamptz)",
++                                chapterId, workId, r.get("number").asInt(), r.get("title").asText(), author, r.get("created_at").asText(), r.get("created_at").asText()
++                            )
++                            val revId = c.one(
++                                "insert into chapter_revisions(chapter_id, number, paragraphs, body_sha256, created_by, created_at) values (?,1,?::jsonb,?,?,?::timestamptz) returning revision_id",
++                                chapterId, paragraphs.toString(), sha, author, r.get("created_at").asText()
++                            ) { it.getLong(1) }!!
++                            c.exec("update chapters set current_revision_id = ? where chapter_id = ?", revId, chapterId)
++                        }
++                    }
++                    if (chapterRows.isNotEmpty()) setCp(c, "chapters", chapterRows.last().get("id").asLong())
++                }
++                processed.put("chapters", chapterRows.size)
++                val chaptersDone = remaining(m, "legacy_chapters", cp(c, "chapters")) == 0
++
++                var annotationRows: List<ObjectNode> = emptyList()
++                if (usersDone && worksDone && chaptersDone) {
++                    annotationRows = m.rows(
++                        "select id, chapter_id, author_id, paragraph_id, start_grapheme, end_grapheme, body, " + timeFmt + " as created_at from legacy_annotations where id > ? order by id asc limit ?",
++                        cp(c, "annotations"), maxRows
++                    ) { rs ->
++                        obj(
++                            "id" to rs.getLong(1), "chapter_id" to rs.getLong(2), "author_id" to rs.getLong(3), "paragraph_id" to rs.getString(4),
++                            "start_grapheme" to rs.getInt(5), "end_grapheme" to rs.getInt(6), "body" to rs.getString(7), "created_at" to rs.getString(8)
++                        )
++                    }
++                    for (r in annotationRows) {
++                        val annotationId = r.get("id").asLong()
++                        if (c.one("select 1 from annotations where annotation_id = ?", annotationId) { it.getInt(1) } != null) continue
++                        val chapterId = r.get("chapter_id").asLong()
++                        val paragraphId = r.get("paragraph_id").asText()
++                        val rev = c.one(
++                            "select ch.current_revision_id, cr.paragraphs::text from chapters ch join chapter_revisions cr on cr.revision_id = ch.current_revision_id where ch.chapter_id = ?",
++                            chapterId
++                        ) { rs -> Pair(rs.getLong(1), rs.getString(2)) } ?: fail(409, "chapter_missing", "legacy annotation references an unmigrated chapter")
++                        val paragraphs = J.readTree(rev.second) as ArrayNode
++                        val para = paragraphs.firstOrNull { it.get("id").asText() == paragraphId } ?: fail(409, "paragraph_missing", "legacy annotation anchor does not exist")
++                        val text = para.get("text").asText()
++                        val graphemes = Graphemes.list(text)
++                        val start = r.get("start_grapheme").asInt()
++                        val end = r.get("end_grapheme").asInt()
++                        if (start < 0 || start >= end || end > graphemes.size) fail(409, "invalid_anchor", "legacy annotation anchor is invalid under grapheme rules")
++                        val quote = graphemes.subList(start, end).joinToString("")
++                        c.exec(
++                            "insert into annotations(annotation_id, chapter_id, paragraph_id, author_id, revision_id, start_grapheme, end_grapheme, paragraph_sha256, quote, quote_sha256, body, status, created_at) values (?,?,?,?,?,?,?,?,?,?,?,'visible',?::timestamptz)",
++                            annotationId, chapterId, paragraphId, r.get("author_id").asLong(), rev.first, start, end, sha256Hex(text), quote, sha256Hex(quote), r.get("body").asText(), r.get("created_at").asText()
++                        )
++                    }
++                    if (annotationRows.isNotEmpty()) setCp(c, "annotations", annotationRows.last().get("id").asLong())
++                }
++                processed.put("annotations", annotationRows.size)
++                val annotationsDone = remaining(m, "legacy_annotations", cp(c, "annotations")) == 0
++
++                c.one("select setval(pg_get_serial_sequence('users','user_id'), greatest((select coalesce(max(user_id), 1) from users), 1), true)") { it.getLong(1) }
++                c.one("select setval(pg_get_serial_sequence('works','work_id'), greatest((select coalesce(max(work_id), 1) from works), 1), true)") { it.getLong(1) }
++                c.one("select setval(pg_get_serial_sequence('chapters','chapter_id'), greatest((select coalesce(max(chapter_id), 1) from chapters), 1), true)") { it.getLong(1) }
++                c.one("select setval(pg_get_serial_sequence('chapter_revisions','revision_id'), greatest((select coalesce(max(revision_id), 1) from chapter_revisions), 1), true)") { it.getLong(1) }
++                c.one("select setval(pg_get_serial_sequence('annotations','annotation_id'), greatest((select coalesce(max(annotation_id), 1) from annotations), 1), true)") { it.getLong(1) }
++
++                val done = usersDone && worksDone && chaptersDone && annotationsDone
++                obj(
++                    "done" to done,
++                    "processed" to processed,
++                    "checkpoints" to obj("users" to cp(c, "users"), "works" to cp(c, "works"), "chapters" to cp(c, "chapters"), "annotations" to cp(c, "annotations"))
++                ).toString().let { Pair(0, it) }
++            }
++        }
++    }
++
++    private fun compare(entity: String, legacy: Map<Long, String>, pg: Map<Long, String>, out: MutableList<ObjectNode>) {
++        for ((k, v) in legacy) {
++            val p = pg[k]
++            if (p == null) out.add(obj("entity" to entity, "key" to k.toString(), "reason" to "missing_in_postgres"))
++            else if (p != v) out.add(obj("entity" to entity, "key" to k.toString(), "reason" to "digest_mismatch"))
++        }
++    }
++
++    private fun reconcile(cfg: Config, db: Db): Pair<Int, String> {
++        val mismatches = ArrayList<ObjectNode>()
++        db.maria().use { m ->
++            return db.tx { c ->
++                val state = c.one("select state from migration_control where id = 1") { it.getString(1) } ?: "legacy"
++                if (state == "cutover" || state == "rolled_back") fail(409, "invalid_state", "reconcile is not allowed in state " + state)
++                val counts = J.createObjectNode()
++
++                val legacyUsers = m.rows("select id, handle, display_name, email, bio from legacy_users") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("handle" to rs.getString(2), "display_name" to rs.getString(3), "email" to rs.getString(4), "bio" to rs.getString(5))))
++                }.toMap()
++                val pgUsers = c.rows("select user_id, handle, display_name, email, bio from users") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("handle" to rs.getString(2), "display_name" to rs.getString(3), "email" to rs.getString(4), "bio" to rs.getString(5))))
++                }.toMap()
++                compare("user", legacyUsers, pgUsers, mismatches)
++                counts.put("users", legacyUsers.size)
++
++                val legacyWorks = m.rows("select id, slug, title, author_id, visibility, status from legacy_works") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("slug" to rs.getString(2), "title" to rs.getString(3), "author_id" to rs.getLong(4), "visibility" to rs.getString(5), "status" to rs.getString(6))))
++                }.toMap()
++                val pgWorks = c.rows("select work_id, slug, title, author_id, visibility, status from works") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("slug" to rs.getString(2), "title" to rs.getString(3), "author_id" to rs.getLong(4), "visibility" to rs.getString(5), "status" to rs.getString(6))))
++                }.toMap()
++                compare("work", legacyWorks, pgWorks, mismatches)
++                counts.put("works", legacyWorks.size)
++
++                val legacyChapters = m.rows("select id, work_id, number, title, body from legacy_chapters") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("work_id" to rs.getLong(2), "number" to rs.getInt(3), "title" to rs.getString(4), "body" to rs.getString(5))))
++                }.toMap()
++                val pgChapters = c.rows("select ch.chapter_id, ch.work_id, ch.number, ch.title, cr.paragraphs::text from chapters ch join chapter_revisions cr on cr.revision_id = ch.current_revision_id") { rs ->
++                    val paragraphs = J.readTree(rs.getString(5)) as ArrayNode
++                    val body = paragraphs.firstOrNull()?.get("text")?.asText() ?: ""
++                    rs.getLong(1) to sha256Hex(canonical(obj("work_id" to rs.getLong(2), "number" to rs.getInt(3), "title" to rs.getString(4), "body" to body)))
++                }.toMap()
++                compare("chapter", legacyChapters, pgChapters, mismatches)
++                counts.put("chapters", legacyChapters.size)
++
++                val legacyAnnotations = m.rows("select id, chapter_id, author_id, paragraph_id, start_grapheme, end_grapheme, body from legacy_annotations") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("chapter_id" to rs.getLong(2), "author_id" to rs.getLong(3), "paragraph_id" to rs.getString(4), "start_grapheme" to rs.getInt(5), "end_grapheme" to rs.getInt(6), "body" to rs.getString(7))))
++                }.toMap()
++                val pgAnnotations = c.rows("select annotation_id, chapter_id, author_id, paragraph_id, start_grapheme, end_grapheme, body from annotations") { rs ->
++                    rs.getLong(1) to sha256Hex(canonical(obj("chapter_id" to rs.getLong(2), "author_id" to rs.getLong(3), "paragraph_id" to rs.getString(4), "start_grapheme" to rs.getInt(5), "end_grapheme" to rs.getInt(6), "body" to rs.getString(7))))
++                }.toMap()
++                compare("annotation", legacyAnnotations, pgAnnotations, mismatches)
++                counts.put("annotations", legacyAnnotations.size)
++
++                val ok = mismatches.isEmpty()
++                c.exec("update migration_control set state = ?, reconcile_ok = ?, updated_at = now() where id = 1", if (ok) "legacy" else "refused", ok)
++                if (ok) Pair(0, obj("ok" to true, "state" to "legacy", "counts" to counts, "mismatches" to arr(mismatches)).toString())
++                else Pair(2, obj("ok" to false, "state" to "refused", "counts" to counts, "mismatches" to arr(mismatches)).toString())
++            }
++        }
++    }
++
++    private fun cutover(cfg: Config, db: Db): Pair<Int, String> {
++        db.maria().use { m ->
++            return db.tx { c ->
++                val row = c.one("select state, reconcile_ok from migration_control where id = 1") { rs -> Pair(rs.getString(1), rs.getBoolean(2)) }
++                    ?: fail(409, "not_ready", "migration control row is missing")
++                if (row.first != "legacy") fail(409, "invalid_state", "cutover requires state legacy, found " + row.first)
++                if (!row.second) fail(409, "reconcile_required", "cutover requires a successful reconcile")
++                m.exec("SET GLOBAL read_only = ON")
++                c.exec("update migration_control set state = 'cutover', legacy_read_only = true, updated_at = now() where id = 1")
++                Pair(0, obj("state" to "cutover", "legacy_read_only" to true).toString())
++            }
++        }
++    }
++
++    private fun rollback(cfg: Config, db: Db): Pair<Int, String> {
++        db.maria().use { m ->
++            return db.tx { c ->
++                val state = c.one("select state from migration_control where id = 1") { it.getString(1) }
++                if (state != "cutover") fail(409, "invalid_state", "rollback requires state cutover")
++                m.exec("SET GLOBAL read_only = OFF")
++                c.exec("update migration_control set state = 'rolled_back', legacy_read_only = false, updated_at = now() where id = 1")
++                Pair(0, obj("state" to "rolled_back", "legacy_read_only" to false).toString())
++            }
++        }
++    }
++
++    private fun status(db: Db): Pair<Int, String> = db.withConn { c ->
++        val control = c.one("select state, legacy_read_only, reconcile_ok from migration_control where id = 1") { rs ->
++            obj("state" to rs.getString(1), "legacy_read_only" to rs.getBoolean(2), "reconcile_ok" to rs.getBoolean(3))
++        } ?: obj("state" to "unknown")
++        val checkpoints = c.rows("select name, last_id from migration_checkpoint order by name asc") { rs ->
++            obj("name" to rs.getString(1), "last_id" to rs.getLong(2))
++        }
++        Pair(0, obj("control" to control, "checkpoints" to arr(checkpoints)).toString())
++    }
+ }
+--- a/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/OutboxRelay.kt
+@@ -1,7 +1,167 @@
+ package inkgarnet
+ 
++import com.fasterxml.jackson.databind.JsonNode
++import io.nats.client.Connection
++import io.nats.client.Dispatcher
++import io.nats.client.Message
++import io.nats.client.MessageHandler
++import io.nats.client.Nats
++import io.nats.client.Options
++import io.nats.client.PublishOptions
++import io.nats.client.PushSubscribeOptions
++import io.nats.client.api.StorageType
++import io.nats.client.api.StreamConfiguration
++import java.sql.Connection as SqlConnection
++
+ class OutboxRelay(val cfg: Config, val db: Db) {
++    @Volatile private var running = true
++    private var nats: Connection? = null
++    private var dispatcher: Dispatcher? = null
++
+     fun start() {
+-        // starter skeleton: no relay, no NATS consumer
++        val t = Thread({ loop() }, "inkgarnet-outbox-relay")
++        t.isDaemon = true
++        t.start()
++    }
++
++    private fun loop() {
++        while (running) {
++            try {
++                ensureConnected()
++                drain()
++            } catch (e: Throwable) {
++                System.err.println("relay: " + (e.message ?: e.javaClass.simpleName))
++            }
++            try {
++                Thread.sleep(300)
++            } catch (e: InterruptedException) {
++                return
++            }
++        }
++    }
++
++    private fun ensureConnected() {
++        val cur = nats
++        if (cur != null && cur.status == Connection.Status.CONNECTED) return
++        try { cur?.close() } catch (_: Throwable) {}
++        nats = null
++        dispatcher = null
++        val opts = Options.builder().server(cfg.natsUrl).connectionName("inkgarnet-hearthd").build()
++        val c = Nats.connect(opts)
++        val jsm = c.jetStreamManagement()
++        try {
++            jsm.getStreamInfo("INKGARNET")
++        } catch (e: Exception) {
++            jsm.addStream(
++                StreamConfiguration.builder()
++                    .name("INKGARNET")
++                    .subjects(listOf("inkgarnet.>"))
++                    .storageType(StorageType.File)
++                    .build()
++            )
++        }
++        val js = c.jetStream()
++        val handler = MessageHandler { msg -> handleMessage(msg) }
++        val d = c.createDispatcher(handler)
++        val pso = PushSubscribeOptions.builder().durable("hearthd").build()
++        js.subscribe("inkgarnet.events", d, handler, false, pso)
++        nats = c
++        dispatcher = d
++    }
++
++    private fun drain() {
++        val c = nats ?: return
++        val js = c.jetStream() ?: return
++        db.tx { con ->
++            val rows = con.rows(
++                "select outbox_id, event_type, dedupe_key, payload::text as payload from outbox where published_at is null order by outbox_id asc limit 50 for update skip locked"
++            ) { rs ->
++                obj(
++                    "id" to rs.getLong("outbox_id"),
++                    "event_type" to rs.getString("event_type"),
++                    "dedupe_key" to rs.getString("dedupe_key"),
++                    "payload" to rs.getString("payload")
++                )
++            }
++            for (r in rows) {
++                val id = r.get("id").asLong()
++                val dedupe = r.get("dedupe_key").asText()
++                val event = obj(
++                    "event_type" to r.get("event_type").asText(),
++                    "dedupe_key" to dedupe,
++                    "payload" to J.readTree(r.get("payload").asText())
++                )
++                try {
++                    js.publish(
++                        "inkgarnet.events",
++                        event.toString().toByteArray(Charsets.UTF_8),
++                        PublishOptions.builder().messageId(dedupe).build()
++                    )
++                } catch (e: Exception) {
++                    throw RuntimeException("publish failed: " + e.message)
++                }
++                con.exec("update outbox set published_at = now(), attempts = attempts + 1 where outbox_id = ?", id)
++            }
++        }
++    }
++
++    private fun handleMessage(msg: Message) {
++        try {
++            val event = J.readTree(msg.data)
++            db.tx { con -> insertNotifications(con, event) }
++            msg.ack()
++        } catch (e: Throwable) {
++            System.err.println("consumer: " + (e.message ?: e.javaClass.simpleName))
++            try { msg.nak() } catch (_: Throwable) {}
++        }
++    }
++
++    private fun isActive(c: SqlConnection, uid: Long): Boolean =
++        c.one("select status from users where user_id = ?", uid) { it.getString(1) } == "active"
++
++    private fun insertNotifications(c: SqlConnection, event: JsonNode) {
++        val type = event.get("event_type")?.asText() ?: return
++        val key = event.get("dedupe_key")?.asText() ?: return
++        val p = event.get("payload") ?: return
++        when (type) {
++            "chapter.published" -> {
++                val authorId = p.get("author_id")?.asLong() ?: return
++                val recipients = c.rows(
++                    "select f.follower_id from follows f join users u on u.user_id = f.follower_id where f.followee_id = ? and u.status = 'active' order by f.follower_id asc",
++                    authorId
++                ) { it.getLong(1) }
++                for (r in recipients) {
++                    if (r == authorId) continue
++                    if (blockedEither(c, r, authorId)) continue
++                    c.exec(
++                        "insert into notifications(user_id, kind, payload, dedupe_key, created_at) values (?, 'chapter.published', ?::jsonb, ?, now()) on conflict (dedupe_key) do nothing",
++                        r, p.toString(), key + ":" + r
++                    )
++                }
++            }
++            "annotation.created" -> {
++                val recipient = p.get("work_author_id")?.asLong() ?: return
++                val author = p.get("author_id")?.asLong() ?: return
++                if (recipient == author) return
++                if (!isActive(c, recipient)) return
++                if (blockedEither(c, recipient, author)) return
++                c.exec(
++                    "insert into notifications(user_id, kind, payload, dedupe_key, created_at) values (?, 'annotation.created', ?::jsonb, ?, now()) on conflict (dedupe_key) do nothing",
++                    recipient, p.toString(), key + ":" + recipient
++                )
++            }
++            "reply.created" -> {
++                val recipient = p.get("parent_author_id")?.asLong() ?: return
++                val author = p.get("author_id")?.asLong() ?: return
++                if (recipient == author) return
++                if (!isActive(c, recipient)) return
++                if (blockedEither(c, recipient, author)) return
++                c.exec(
++                    "insert into notifications(user_id, kind, payload, dedupe_key, created_at) values (?, 'reply.created', ?::jsonb, ?, now()) on conflict (dedupe_key) do nothing",
++                    recipient, p.toString(), key + ":" + recipient
++                )
++            }
++            else -> {}
++        }
+     }
+ }

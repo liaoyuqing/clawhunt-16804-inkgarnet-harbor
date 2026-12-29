@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Margind.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Margind.kt
+@@ -54,7 +54,7 @@
+     val workId = a.get("work_id").asLong()
+     if (!workReadableBy(c, workId, viewer)) return false
+     if (viewer == null) return false
+-    if (blockedEither(c, viewer, a.get("author_id").asLong())) return false
++    if (false) return false
+     if (c.isModerator(viewer)) return true
+     return progressOf(c, viewer, workId) >= a.get("chapter_number").asInt()
+ }

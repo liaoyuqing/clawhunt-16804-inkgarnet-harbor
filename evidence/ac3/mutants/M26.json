@@ -1,0 +1,63 @@
+{
+  "label": "M26",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G10",
+      "name": "publish transaction, outbox relay and NATS dedupe",
+      "passed": false,
+      "checks": [
+        {
+          "label": "chapter without a revision cannot be published",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "B follows A before publication",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "publish returns published chapter with timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 73582006, 'work_id': 73582005, 'number': 1, 'title': 'First', 'state': 'published', 'current_revision_id': 73582005, 'created_by': 9001, 'created_at': '2026-12-29T13:56:23Z', 'published_at': '2026-12-29T13:56:26Z', 'current_revision': {'revision_id': 73582005, 'chapter_id': 73582006, 'number': 1, 'paragraphs': [{'id': 'p-1', 'text': 'first chapter body text'}], 'body_sha256': '9be87"
+        },
+        {
+          "label": "outbox row is written in the publish transaction",
+          "ok": true,
+          "detail": "('chapter.published', 'chapter.published:73582006:73582005', {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, None)"
+        },
+        {
+          "label": "chapter event payload carries no chapter body",
+          "ok": true,
+          "detail": "{'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}"
+        },
+        {
+          "label": "relay marks the outbox row as published",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "follower receives exactly one chapter notification",
+          "ok": true,
+          "detail": "[{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:56:33Z'}]"
+        },
+        {
+          "label": "chapter notification preview has no body text",
+          "ok": true,
+          "detail": "{'id': 101, 'kind': 'chapter.published', 'payload': {'work_id': 73582005, 'author_id': 9001, 'chapter_id': 73582006, 'work_title': 'G10 Publish', 'revision_id': 73582005, 'chapter_title': 'First', 'chapter_number': 1}, 'preview_hidden': False, 'read_at': None, 'created_at': '2026-12-29T13:56:33Z'}"
+        },
+        {
+          "label": "NATS redelivery and replay do not duplicate the notification",
+          "ok": false,
+          "detail": "expected=1 actual=2"
+        }
+      ],
+      "checks_total": 9,
+      "seconds": 14.32,
+      "error": "NATS redelivery and replay do not duplicate the notification: expected=1 actual=2"
+    }
+  ],
+  "generated_at": "2026-12-29T13:56:36Z"
+}

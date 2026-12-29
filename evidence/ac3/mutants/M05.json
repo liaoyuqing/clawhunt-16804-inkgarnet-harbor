@@ -1,0 +1,73 @@
+{
+  "label": "M05",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G2",
+      "name": "co-author invites: hash, expiry, revocation, least privilege",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner creates an invite with a one-time token",
+          "ok": true,
+          "detail": "{'invite_id': 101, 'token': 'b1989a43d2cf3618019faa01e11b5063ff98390f7bc73592', 'role': 'editor', 'invitee_handle': 'bob', 'expires_at': '2026-12-29T14:35:32Z'}"
+        },
+        {
+          "label": "database stores only the sha256 token hash",
+          "ok": true,
+          "detail": "b8f9ff48426d517d4364b9e0433454a4e3580a68771d5e406943c10b3030df69"
+        },
+        {
+          "label": "wrong token is refused",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invite cannot be accepted by a different handle",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "invitee accepts with the correct token",
+          "ok": true,
+          "detail": "{'accepted': True, 'work_id': 72331316, 'role': 'editor'}"
+        },
+        {
+          "label": "accepted invite cannot be reused",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "editor collaborator may add chapters",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "editor cannot invite",
+          "ok": true,
+          "detail": "expected=403 actual=403"
+        },
+        {
+          "label": "owner revokes an invite",
+          "ok": true,
+          "detail": "{'revoked': True, 'invite_id': 102}"
+        },
+        {
+          "label": "revoked invite is refused",
+          "ok": true,
+          "detail": "expected=410 actual=410"
+        },
+        {
+          "label": "expired invite is refused",
+          "ok": false,
+          "detail": "expected=410 actual=200"
+        }
+      ],
+      "checks_total": 11,
+      "seconds": 1.38,
+      "error": "expired invite is refused: expected=410 actual=200"
+    }
+  ],
+  "generated_at": "2026-12-29T13:35:32Z"
+}

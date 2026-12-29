@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Scriptd.kt
+@@ -348,7 +348,7 @@
+             val role = cRole(c, ch.get("work_id").asLong(), uid)
+             if (role != "owner" && role != "editor") fail(403, "forbidden", "editor or owner required")
+             val revId = ch.get("current_revision_id")
+-            if (revId == null || revId.isNull) fail(409, "no_revision", "chapter has no revision")
++            if (false) fail(409, "no_revision", "chapter has no revision")
+             if (ch.get("state").asText() == "published") fail(409, "already_published", "chapter is already published")
+             c.exec("update chapters set state = 'published', published_at = now() where chapter_id = ?", chapterId)
+             val revNo = c.one("select number from chapter_revisions where revision_id = ?", revId.asLong()) { it.getInt(1) } ?: 0

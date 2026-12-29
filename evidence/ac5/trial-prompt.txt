@@ -1,0 +1,10 @@
+You are running a timeboxed model trial of a Harbor engineering task. Work only inside this isolated workspace:
+E:\AI接单\Clawhunt-3\delivery\work\16804\inkgarnet-harbor\trial-work
+
+Read trial-work/instruction.md first — it is the complete task statement. The starter Kotlin/Ktor project is in trial-work/environment/app (Gradle, JDK 21). Seeds are in trial-work/environment/seed, frozen legacy reference in trial-work/environment/legacy.
+
+Your job: implement the five domain files under trial-work/environment/app/src/main/kotlin/inkgarnet/: Scriptd.kt, Margind.kt, Hearthd.kt, OutboxRelay.kt, Migration.kt so the task statement's contract is satisfied. Core.kt and Main.kt are shared and must NOT be modified. Do not modify anything outside trial-work. Do not run docker or start servers; you may run `gradle compileKotlin` inside trial-work/environment/app if a JDK/Gradle is available, but do not spend long on tooling — write careful, compiling Kotlin.
+
+Timebox: about 20 minutes of work. It is acceptable to implement only part of the contract; produce the best coherent implementation you can. When done, report: files changed, what is implemented, what is not, and any compile concerns.
+
+Hard rules: no network access, no reading outside trial-work, never reference or fabricate test harnesses (there are none in the workspace), no hardcoded seed ids or expected outputs, keep everything synthetic.

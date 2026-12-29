@@ -1,0 +1,23 @@
+{
+  "label": "M23",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G9",
+      "name": "concurrent unique counters",
+      "passed": false,
+      "checks": [
+        {
+          "label": "twenty concurrent likes from ten users succeed",
+          "ok": false,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 500, 200, 500, 500, 500, 500, 500, 500, 500, 500, 200, 500]"
+        }
+      ],
+      "checks_total": 1,
+      "seconds": 11.83,
+      "error": "twenty concurrent likes from ten users succeed: [200, 200, 200, 200, 200, 200, 200, 200, 500, 200, 500, 500, 500, 500, 500, 500, 500, 500, 200, 500]"
+    }
+  ],
+  "generated_at": "2026-12-29T13:54:26Z"
+}

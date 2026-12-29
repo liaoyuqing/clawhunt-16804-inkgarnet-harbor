@@ -1,0 +1,16 @@
+flowchart LR
+  M0["M0 corpus: frozen legacy schema + synthetic seed"] --> M1A["M1A scriptd: works, invites, chapters, revisions, progress"]
+  M0 --> M1B["M1B margind: grapheme anchors, stale flags, spoilers, reply trees"]
+  M0 --> M1C["M1C hearthd: blocks, counters, outbox relay, notifications, moderation, audit"]
+  M0 --> M1D["M1D migration: backfill, per-key reconcile, cutover, rollback"]
+  M1A --> M2A["M2A grader: 12 black-box groups"]
+  M1B --> M2A
+  M1C --> M2A
+  M1D --> M2A
+  M1A --> M2B["M2B mutants: 32 single-point semantic mutations"]
+  M1B --> M2B
+  M1C --> M2B
+  M1D --> M2B
+  M2A --> M2B
+  M2B --> M3A["M3A model trial + 9-vector anti-cheat audit"]
+  M3A --> M3B["M3B rights, SBOM and release packaging"]

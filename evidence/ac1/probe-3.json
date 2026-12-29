@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "services": {
+    "scriptd": {
+      "http": 200,
+      "status": "ok"
+    },
+    "margind": {
+      "http": 200,
+      "status": "ok"
+    },
+    "hearthd": {
+      "http": 200,
+      "status": "ok"
+    }
+  },
+  "checks": {
+    "health_scriptd": true,
+    "health_margind": true,
+    "health_hearthd": true,
+    "postgres": true,
+    "mariadb": true,
+    "nats_stream": true,
+    "egress_blocked": true
+  },
+  "generated_at": "2026-12-29T14:35:51Z"
+}

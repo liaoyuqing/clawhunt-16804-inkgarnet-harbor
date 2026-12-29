@@ -1,0 +1,68 @@
+{
+  "label": "M22",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G9",
+      "name": "concurrent unique counters",
+      "passed": false,
+      "checks": [
+        {
+          "label": "twenty concurrent likes from ten users succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "unique likes are counted once per user",
+          "ok": true,
+          "detail": "(10, 10)"
+        },
+        {
+          "label": "repeated concurrent likes by one user are idempotent",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "duplicate likes do not inflate the counter",
+          "ok": true,
+          "detail": "expected=10 actual=10"
+        },
+        {
+          "label": "concurrent unlikes succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "one user's unlike removes only that user's like",
+          "ok": true,
+          "detail": "expected=9 actual=9"
+        },
+        {
+          "label": "concurrent follows succeed",
+          "ok": true,
+          "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+        },
+        {
+          "label": "follower count is exactly the number of distinct followers",
+          "ok": true,
+          "detail": "expected=10 actual=10"
+        },
+        {
+          "label": "repeated follow from one user is idempotent",
+          "ok": true,
+          "detail": "({'user_id': 9001, 'followers': 11, 'following': 0}, 11)"
+        },
+        {
+          "label": "self follow is refused",
+          "ok": false,
+          "detail": "expected=400 actual=200"
+        }
+      ],
+      "checks_total": 10,
+      "seconds": 9.14,
+      "error": "self follow is refused: expected=400 actual=200"
+    }
+  ],
+  "generated_at": "2026-12-29T13:52:53Z"
+}

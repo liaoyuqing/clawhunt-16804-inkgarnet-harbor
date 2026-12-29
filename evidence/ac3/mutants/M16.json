@@ -1,0 +1,63 @@
+{
+  "label": "M16",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G7",
+      "name": "visibility and block closure",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner annotates the private chapter",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "private work is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private chapter list is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private annotations list is hidden from non-collaborators",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "private annotation direct link is refused for non-collaborators",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "label": "private work cannot be bookmarked by a non-collaborator",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "annotations created by all three readers",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "B blocks A",
+          "ok": true,
+          "detail": "expected=200 actual=200"
+        },
+        {
+          "label": "block hides the blocked author's annotation in both directions",
+          "ok": false,
+          "detail": "[72943382, 72943383, 72943384]"
+        }
+      ],
+      "checks_total": 9,
+      "seconds": 1.89,
+      "error": "block hides the blocked author's annotation in both directions: [72943382, 72943383, 72943384]"
+    }
+  ],
+  "generated_at": "2026-12-29T13:45:45Z"
+}

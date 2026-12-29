@@ -1,0 +1,158 @@
+name: inkgarnet
+
+x-app: &app
+  image: inkgarnet/app:local
+  volumes:
+    - ../build/jars/runtime:/app/runtime:ro
+    - ../build/jars/${IG_JAR:-ref}/app.jar:/app/app.jar:ro
+  depends_on:
+    postgres:
+      condition: service_healthy
+    mariadb:
+      condition: service_healthy
+    nats:
+      condition: service_healthy
+  networks:
+    - inknet
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: inkgarnet
+      POSTGRES_USER: inkgarnet
+      POSTGRES_PASSWORD: inkgarnet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkgarnet -d inkgarnet"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks:
+      - inknet
+
+  mariadb:
+    image: mariadb:10.6
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: legacy
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    volumes:
+      - mariadata:/var/lib/mysql
+    networks:
+      - inknet
+
+  nats:
+    image: nats:2.11-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://nats:8222/healthz || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - natsdata:/data
+    networks:
+      - inknet
+
+  scriptd:
+    <<: *app
+    command: ["scriptd"]
+    environment:
+      IG_ROLE: scriptd
+      PORT: "8081"
+      PG_URL: jdbc:postgresql://postgres:5432/inkgarnet
+      PG_USER: inkgarnet
+      PG_PASSWORD: inkgarnet
+      MARIA_URL: jdbc:mariadb://mariadb:3306/legacy
+      MARIA_USER: root
+      MARIA_PASSWORD: root
+      NATS_URL: nats://nats:4222
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://scriptd:8081/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  margind:
+    <<: *app
+    command: ["margind"]
+    environment:
+      IG_ROLE: margind
+      PORT: "8082"
+      PG_URL: jdbc:postgresql://postgres:5432/inkgarnet
+      PG_USER: inkgarnet
+      PG_PASSWORD: inkgarnet
+      MARIA_URL: jdbc:mariadb://mariadb:3306/legacy
+      MARIA_USER: root
+      MARIA_PASSWORD: root
+      NATS_URL: nats://nats:4222
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://margind:8082/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  hearthd:
+    <<: *app
+    command: ["hearthd"]
+    environment:
+      IG_ROLE: hearthd
+      PORT: "8083"
+      PG_URL: jdbc:postgresql://postgres:5432/inkgarnet
+      PG_USER: inkgarnet
+      PG_PASSWORD: inkgarnet
+      MARIA_URL: jdbc:mariadb://mariadb:3306/legacy
+      MARIA_USER: root
+      MARIA_PASSWORD: root
+      NATS_URL: nats://nats:4222
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://hearthd:8083/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  grader:
+    image: inkgarnet/grader:local
+    entrypoint: ["sleep", "infinity"]
+    volumes:
+      - ../checks:/checks:ro
+      - ../environment/seed:/seed:ro
+      - ../evidence:/evidence
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_DB: inkgarnet
+      PG_USER: inkgarnet
+      PG_PASSWORD: inkgarnet
+      MARIA_HOST: mariadb
+      MARIA_PORT: "3306"
+      MARIA_USER: root
+      MARIA_PASSWORD: root
+      NATS_URL: nats://nats:4222
+      IG_SCRIPTD: http://scriptd:8081
+      IG_MARGIND: http://margind:8082
+      IG_HEARTHD: http://hearthd:8083
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    networks:
+      - inknet
+
+networks:
+  inknet:
+    internal: true
+
+volumes:
+  pgdata:
+  mariadata:
+  natsdata:

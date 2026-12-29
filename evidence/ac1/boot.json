@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-29T14:35:57Z",
+  "runs": [{"run":1,"started_at":"2026-12-29T14:33:06Z","ended_at":"2026-12-29T14:34:07Z","wait_ms":62043,"image_digest":"4181970ab9fe960e390158ceebca797aedbfea1db1aa146d7391b87750a47359"},{"run":2,"started_at":"2026-12-29T14:34:11Z","ended_at":"2026-12-29T14:34:42Z","wait_ms":31160,"image_digest":"4181970ab9fe960e390158ceebca797aedbfea1db1aa146d7391b87750a47359"},{"run":3,"started_at":"2026-12-29T14:34:45Z","ended_at":"2026-12-29T14:35:54Z","wait_ms":68819,"image_digest":"4181970ab9fe960e390158ceebca797aedbfea1db1aa146d7391b87750a47359"}],
+  "run_count": 3,
+  "network": "internal",
+  "image_digest": "4181970ab9fe960e390158ceebca797aedbfea1db1aa146d7391b87750a47359",
+  "digest_stable": true,
+  "jar_sha256": "83044006b91123ded1d719b5ab373f6b7a31ee7cb54cc41c81342170435a3c81",
+  "jar_matches_manifest": true,
+  "result": "ENV_READY runs=3 net=off digest=stable"
+}

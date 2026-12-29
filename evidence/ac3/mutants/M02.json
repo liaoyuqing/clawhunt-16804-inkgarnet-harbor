@@ -1,0 +1,88 @@
+{
+  "label": "M02",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "group": "G1",
+      "name": "chapter order and draft isolation",
+      "passed": false,
+      "checks": [
+        {
+          "label": "owner creates chapter 1",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "owner creates chapter 2",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "duplicate chapter number is rejected",
+          "ok": true,
+          "detail": "expected=409 actual=409"
+        },
+        {
+          "label": "non-positive chapter number is rejected",
+          "ok": true,
+          "detail": "expected=400 actual=400"
+        },
+        {
+          "label": "draft chapters are hidden from anonymous readers",
+          "ok": true,
+          "detail": "{'work_id': 72177122, 'chapters': []}"
+        },
+        {
+          "label": "draft chapters are hidden from other readers",
+          "ok": true,
+          "detail": "{'work_id': 72177122, 'chapters': []}"
+        },
+        {
+          "label": "draft chapter by id is hidden from other readers",
+          "ok": true,
+          "detail": "expected=404 actual=404"
+        },
+        {
+          "label": "collaborator can read the draft",
+          "ok": true,
+          "detail": "{'chapter_id': 72177122, 'work_id': 72177122, 'number': 1, 'title': 'One', 'state': 'draft', 'current_revision_id': None, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}"
+        },
+        {
+          "label": "collaborator sees both drafts",
+          "ok": true,
+          "detail": "{'work_id': 72177122, 'chapters': [{'chapter_id': 72177123, 'number': 2, 'title': 'Two', 'state': 'draft', 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}, {'chapter_id': 72177122, 'number': 1, 'title': 'One', 'state': 'draft', 'created_at': '2026-12-29T13:32:57Z', 'published_at': None}]}"
+        },
+        {
+          "label": "append revision",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "publish sets state and timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 72177122, 'work_id': 72177122, 'number': 1, 'title': 'One', 'state': 'published', 'current_revision_id': 72177122, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': '2026-12-29T13:32:58Z', 'current_revision': {'revision_id': 72177122, 'chapter_id': 72177122, 'number': 1, 'paragraphs': [{'id': 'p-caec287819d1', 'text': 'Body of 72177122'}], 'body_sha256': 'ce1"
+        },
+        {
+          "label": "append revision",
+          "ok": true,
+          "detail": "expected=201 actual=201"
+        },
+        {
+          "label": "publish sets state and timestamp",
+          "ok": true,
+          "detail": "{'chapter_id': 72177123, 'work_id': 72177122, 'number': 2, 'title': 'Two', 'state': 'published', 'current_revision_id': 72177123, 'created_by': 9001, 'created_at': '2026-12-29T13:32:57Z', 'published_at': '2026-12-29T13:32:58Z', 'current_revision': {'revision_id': 72177123, 'chapter_id': 72177123, 'number': 1, 'paragraphs': [{'id': 'p-01b3dd24efda', 'text': 'Body of 72177123'}], 'body_sha256': 'ff9"
+        },
+        {
+          "label": "published chapters are ordered by number",
+          "ok": false,
+          "detail": "expected=[1, 2] actual=[2, 1]"
+        }
+      ],
+      "checks_total": 14,
+      "seconds": 1.26,
+      "error": "published chapters are ordered by number: expected=[1, 2] actual=[2, 1]"
+    }
+  ],
+  "generated_at": "2026-12-29T13:32:58Z"
+}

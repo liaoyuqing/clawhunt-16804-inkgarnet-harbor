@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -78,7 +78,7 @@
+             if (uid == targetId) fail(400, "self_follow", "cannot follow yourself")
+             val status = c.one("select status from users where user_id = ?", targetId) { it.getString(1) } ?: fail(404, "not_found", "user not found")
+             if (status != "active") fail(404, "not_found", "user not found")
+-            if (blockedEither(c, uid, targetId)) fail(403, "blocked", "follow is blocked")
++            if (false) fail(403, "blocked", "follow is blocked")
+             c.exec("insert into follows(follower_id, followee_id, created_at) values (?,?,now()) on conflict (follower_id, followee_id) do nothing", uid, targetId)
+             obj("following" to true, "followee_id" to targetId)
+         }

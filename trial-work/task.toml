@@ -1,0 +1,28 @@
+version = "1.0"
+
+[task]
+name = "inkgarnet-social-content-migration"
+category = "backend"
+difficulty = "expert"
+tags = ["migration", "social", "postgres", "mariadb", "nats", "kotlin", "ktor"]
+timeout_sec = 43200
+max_agent_timeout_sec = 43200
+max_test_timeout_sec = 3600
+description = "Migrate a frozen PHP/Symfony + MariaDB serialized-fiction community to three Kotlin/Ktor services on PostgreSQL 18 + NATS JetStream: immutable chapter revisions with stable paragraph ids, co-author invites, spoiler-safe annotations, grapheme anchors, block closure, reply tombstones, concurrent counters, transactional outbox, resumable backfill, per-key reconciliation, cutover/rollback, moderation, audit hash chain and account deletion."
+
+[environment]
+build_timeout_sec = 1800
+cpus = 8
+memory_mb = 16384
+storage_mb = 40960
+allow_internet = false
+network_mode = "internal"
+workspace_dir = "/workspace"
+
+[agent]
+network = "none"
+user = "inkgarnet"
+
+[verifier]
+timeout_sec = 3600
+network = "none"

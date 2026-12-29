@@ -1,0 +1,11 @@
+--- a/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
++++ b/environment/app/src/main/kotlin/inkgarnet/Hearthd.kt
+@@ -75,7 +75,7 @@
+         val targetId = call.pathId("targetId")
+         val out = db.tx { c ->
+             c.activeUser(uid)
+-            if (uid == targetId) fail(400, "self_follow", "cannot follow yourself")
++            if (false) fail(400, "self_follow", "cannot follow yourself")
+             val status = c.one("select status from users where user_id = ?", targetId) { it.getString(1) } ?: fail(404, "not_found", "user not found")
+             if (status != "active") fail(404, "not_found", "user not found")
+             if (blockedEither(c, uid, targetId)) fail(403, "blocked", "follow is blocked")
